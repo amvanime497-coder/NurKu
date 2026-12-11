@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NurKu – Al-Qur’an, Hadits & Jadwal Sholat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F4FAF6;--card:#fff;--ink:#12281F;--mut:#587165;--line:#D3E7DA;--g1:#0B5D3B;--g2:#12875A;--soft:#E5F4EB;--gold:#C79A2E;--bad:#C2410C;--pad:env(safe-area-inset-top,0px)}
+body[data-theme="dark"]{--bg:#101914;--card:#1b2921;--ink:#e7f2eb;--mut:#a6b9ad;--line:#34493b;--g1:#45a879;--g2:#69c891;--soft:#243a2d;--gold:#e6c45f;--bad:#ff9a70}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:radial-gradient(ellipse at 92% 4%,rgba(18,135,90,.08),transparent 28rem),var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px;line-height:1.2}
+h2{font-size:1.5rem}h3{font-size:1.05rem}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute;opacity:0;width:1px;height:1px}
+.mut{color:var(--mut);font-size:.9rem}
+.btn{border:0;background:var(--g1);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600}
+.btn.alt{background:var(--soft);color:var(--g1)}.btn.sm{padding:5px 11px;font-size:.88rem;border-radius:10px}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:.9rem}.chip.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item .n{flex:1;min-width:0}
+.ar{font-family:Amiri,"Traditional Arabic",serif;direction:rtl;text-align:right;font-size:1.7rem;line-height:2.1}
+.lt{color:var(--g2);font-style:italic;margin:4px 0}
+.badge{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--g1);font-weight:700;font-size:.85rem}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.sg div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--mut)}.sg b{display:block;font-size:1.3rem;color:var(--g1)}
+/* layout */
+#side{position:fixed;inset:auto 0 0;width:100%;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;z-index:30;box-shadow:0 -8px 24px rgba(18,40,31,.08);scrollbar-width:none}
+#side::-webkit-scrollbar{display:none}
+.logo{font:800 1.6rem "Bricolage Grotesque",sans-serif;color:var(--g1);padding:0 8px 8px}.logo b{color:var(--gold)}
+#side .logo,#side h4{display:none}
+#side button{flex:0 0 84px;min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:2px;border:0;background:none;border-radius:12px;padding:6px 4px;text-align:center;font-size:.72rem;line-height:1.15;font-weight:600}
+#side button span:first-child{font-size:1.15rem;line-height:1.2}
+#side button:hover{background:var(--soft)}#side button.on{background:var(--g1);color:#fff}
+.main{margin-left:0;min-height:100vh;display:flex;flex-direction:column;padding-bottom:86px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--pad)) 16px 10px;background:var(--bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .grow{flex:1;font-weight:600}#menu{display:none!important}
+.wrap{max-width:980px;width:100%;margin:0 auto;padding:14px 18px 40px;flex:1}
+.foot{text-align:center;color:var(--mut);font-size:.85rem;padding:14px}
+#scrim{display:none!important}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.al{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold)}.al .t{flex:1}.al b{display:block}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--g1);color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-weight:600;font-size:.9rem;max-width:90vw}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;display:none}
+.hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:20px;padding:20px;margin-top:14px}
+.hero .big{font:800 2.4rem "Bricolage Grotesque",sans-serif}.hero .mut{color:#cdeedc}
+.home-intro{padding:20px;background:linear-gradient(135deg,var(--card),var(--soft));border:1px solid var(--line);border-radius:20px;margin-top:12px}
+.home-intro .eyebrow{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g2);font-weight:700}
+.home-intro h3{font-size:1.35rem;margin-top:5px}
+.home-verse{margin:12px 0 8px;padding-left:14px;border-left:3px solid var(--gold);font-size:1.08rem;line-height:1.65;font-weight:600}
+.home-citation{font-weight:700;color:var(--g1)}
+.home-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.home-features span{padding:9px 10px;border-radius:12px;background:var(--card);font-size:.84rem;font-weight:600}
+.ramadan-banner{display:grid;gap:3px;padding:12px 14px;margin:12px 0;border-radius:14px;background:#fff2cf;color:#674707;border:1px solid #e8cb7c}
+.ramadan-banner span{font-size:.9rem}
+body[data-theme="dark"] .ramadan-banner{background:#3a321d;color:#f6dfa0;border-color:#72602a}
+details{border-top:1px solid var(--line);padding:10px 0}details summary{cursor:pointer;font-weight:600}
+ol.st{padding-left:20px;margin:8px 0}ol.st li{margin-bottom:5px}
+.ay{border-top:1px solid var(--line);padding:14px 0}
+.tf{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.92rem}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;margin:auto;font:800 1.9rem "Bricolage Grotesque",sans-serif;color:var(--g1)}
+.rec{width:78px;height:78px;border-radius:50%;border:0;background:var(--g1);color:#fff;font-size:2rem;display:block;margin:12px auto}.rec.live{background:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(194,65,12,.18)}}
+.msg{padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap}.msg.u{background:var(--soft);margin-left:18%}.msg.a{background:var(--card);border:1px solid var(--line);margin-right:8%}
+.card{box-shadow:0 6px 24px rgba(18,40,31,.045)}
+.hero{box-shadow:0 12px 30px rgba(11,93,59,.16)}
+#view>h2{display:flex;align-items:center;gap:12px}
+#view>h2:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+.ay{padding:18px 0}
+.btn,.chip{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.btn:hover,.chip:hover{filter:brightness(.97);transform:translateY(-1px)}
+.player{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.player span{font-weight:600;min-width:120px;flex:1}
+.player audio{width:min(100%,520px);height:40px}
+.video-frame{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:14px;background:#0b2117}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.progress{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:10px 0}
+.progress>span{display:block;height:100%;width:0;background:var(--g2);transition:width .2s}
+@media(max-width:600px){.player{padding:8px 12px}.player span{flex-basis:100%}.player audio{width:100%}}
+/* auth */
+body.auth-view{background:#04251a}
+.auth-shell{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;place-items:center;padding:32px 18px;background:radial-gradient(ellipse at 20% 15%,#0f6b45 0,transparent 45%),radial-gradient(ellipse at 85% 85%,#0a4a30 0,transparent 42%),#04251a;color:#f2fff7}
+.sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.star{position:absolute;color:#fff7d6;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.moon{position:absolute;top:9%;right:12%;width:96px;height:96px;border-radius:50%;box-shadow:inset -26px 9px 0 0 #f7e8b0,0 0 46px rgba(247,232,176,.35);transform:rotate(-12deg);animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:rotate(-4deg) translateY(12px)}}
+.auth-card{position:relative;width:100%;max-width:430px;background:var(--card);color:var(--ink);border-radius:24px;padding:28px;box-shadow:0 24px 90px rgba(0,0,0,.4)}
+.auth-card .logo{padding:0;margin-bottom:8px}.auth-card .btn{width:100%;margin-top:8px}
+.auth-error{color:var(--bad);min-height:1.2em;margin:5px 0;font-size:.9rem}
+.auth-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;text-align:center}
+.auth-note{margin:14px 0 0;text-align:center;color:var(--mut);font-size:.8rem}
+.auth-credit{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:rgba(230,255,240,.75);font-size:.82rem}.auth-credit b{color:#fff}
+.imp{position:relative;display:inline-flex}.imp:focus-within{outline:3px solid var(--g2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="auth" hidden></div>
+<div id="app" hidden>
+  <aside id="side" aria-label="Menu utama"></aside><div id="scrim" hidden></div>
+  <div class="main">
+    <header class="top"><button class="btn alt sm" id="menu" data-a="menu" aria-label="Buka menu">☰</button><div class="grow" id="ttl"></div><button class="btn alt sm" id="themeBtn" data-a="themeToggle" aria-label="Aktifkan mode gelap">🌙</button><div class="mut" id="clock"></div></header>
+    <div class="player" id="audioBar" hidden><span id="audioLabel">Pemutar audio</span><audio id="audioPlayer" controls preload="none"></audio></div>
+    <div class="wrap"><div id="alerts" aria-live="polite"></div><main id="view"></main></div>
+    <footer class="foot">Developed by <b>Ahmad Padilah</b></footer>
+  </div>
+</div>
+<div id="toast" hidden></div><canvas id="fx"></canvas>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API={quran:'https://equran.id/api/v2',hadith:'https://hadis-api-id.vercel.app',adh:'https://api.aladhan.com/v1',ai:'/api/ai'};
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const TODAY=iso(new Date());
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+const getJson=async u=>{let r;try{r=await fetch(u,{signal:AbortSignal.timeout(20000)})}catch(e){throw new Error(e.name==='TimeoutError'?'Layanan data terlalu lama merespons. Coba lagi.':'Tidak dapat terhubung ke layanan data.')}if(!r.ok)throw new Error('Gagal memuat data ('+r.status+')');return r.json()};
+async function getHadithJson(url){
+  let lastError;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const r=await fetch(url,{signal:AbortSignal.timeout(20000)});
+      if(!r.ok){
+        const e=new Error(`Layanan hadits merespons dengan kode ${r.status}.`);
+        if(![429,500,502,503,504].includes(r.status))throw e;
+        lastError=e;
+      }else{
+        let data;
+        try{data=await r.json()}catch(e){throw new Error('Respons layanan hadits bukan JSON yang valid.')}
+        if(!data||!Array.isArray(data.items))throw new Error('Format data hadits dari layanan berubah atau tidak lengkap.');
+        return data;
+      }
+    }catch(e){
+      if(e.name==='TimeoutError')lastError=new Error('Layanan hadits terlalu lama merespons.');
+      else if(e instanceof TypeError)lastError=new Error('Tidak dapat terhubung ke layanan hadits.');
+      else if(!lastError||e.message.startsWith('Format data')||e.message.startsWith('Respons layanan'))throw e;
+      else lastError=e;
+    }
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+  }
+  throw lastError||new Error('Layanan hadits tidak tersedia. Coba lagi.');
+}
+
+/* ---------- Akun (sama seperti KaloriKu: tersimpan di browser, password di-hash PBKDF2) ---------- */
+const AUTH_KEY='nurku.accounts.v1';
+const defaultState=name=>({name:name||'',theme:'light',pray:{city:'Jakarta',lat:null,lng:null,before:5,notif:false,sound:true},hOff:0,last:null,marks:[],chat:[],fxDay:''});
+const normalize=(d,name)=>{const b=defaultState(name);if(!d||typeof d!=='object')return b;return Object.assign(b,d,{pray:Object.assign(b.pray,d.pray||{})})};
+let authData={users:[],activeEmail:''},S=defaultState(),cur=null,authMode='login',authNotice='';
+try{const r=localStorage.getItem(AUTH_KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.users))authData=p}}catch(e){}
+const saveAuth=()=>{try{localStorage.setItem(AUTH_KEY,JSON.stringify(authData));return true}catch(e){toast('Gagal menyimpan. Periksa ruang penyimpanan browser.');return false}};
+const save=()=>{if(!cur)return false;cur.data=S;return saveAuth()};
+const hash=async(pw,salt)=>{if(!crypto.subtle)throw new Error('Gunakan HTTPS atau localhost agar password dapat diproses dengan aman.');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))};
+const encS=s=>btoa(String.fromCharCode(...s)),decS=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rndS=()=>crypto.getRandomValues(new Uint8Array(16));
+function renderAuth(msg){
+  document.body.classList.add('auth-view');$('#auth').hidden=false;$('#app').hidden=true;
+  const m=authMode,title=m==='register'?'Buat akun':m==='reset'?'Atur password baru':'Masuk ke NurKu';
+  const season=seasonalGreeting();
+  const stars=[...Array(22)].map(()=>`<span class="star" style="left:${Math.random()*98}%;top:${Math.random()*92}%;font-size:${8+Math.random()*12}px;animation-delay:${(Math.random()*3).toFixed(1)}s">✦</span>`).join('');
+  $('#auth').innerHTML=`<div class="auth-shell"><div class="sky" aria-hidden="true">${stars}<div class="moon"></div></div><section class="auth-card"><div class="logo">Nur<b>Ku</b></div><h2>${title}</h2><p class="mut">${m==='reset'?'Masukkan email akun dan pilih password baru.':'Teman ibadah harian: Al-Qur’an, hadits, jadwal sholat, dan panduan ibadah.'}</p>${season?`<div class="ramadan-banner"><b>${esc(season.title)}</b><span>${esc(season.text)}</span></div>`:''}
+  <form id="authForm" novalidate><label>Email<input id="aEmail" type="email" autocomplete="email" value="${esc(authNotice)}" required></label>
+  ${m==='register'?'<label>Nama panggilan<input id="aName" maxlength="40" autocomplete="nickname"></label>':''}
+  <label>${m==='reset'?'Password baru':'Password'}<input id="aPw" type="password" autocomplete="${m==='login'?'current-password':'new-password'}" required></label>
+  ${m!=='login'?'<label>Ulangi password<input id="aPw2" type="password" autocomplete="new-password" required></label>':''}
+  <p class="auth-error" id="aErr" aria-live="polite">${esc(msg||'')}</p><button class="btn" type="submit">${m==='register'?'Daftar':m==='reset'?'Simpan password baru':'Masuk'}</button></form>
+  ${m==='login'?`<button class="btn alt" type="button" data-mode="reset">Lupa password?</button><div class="auth-links"><span class="mut">Belum punya akun? <button type="button" class="chip" data-mode="register">Daftar</button></span><label class="chip imp">Impor data<input id="bkFile" class="vh" type="file" accept=".json,application/json" aria-label="Pilih file cadangan akun"></label></div>`:`<p style="text-align:center"><button type="button" class="chip" data-mode="login">Kembali ke login</button></p>`}
+  <p class="auth-note">${m==='reset'?'Password baru disimpan di browser ini. Email tidak dikirim.':'Data tersimpan di browser ini.'}</p></section><footer class="auth-credit">Developed by <b>Ahmad Padilah</b></footer></div>`;
+  maybeCelebrate('login');
+}
+function applyTheme(){document.body.dataset.theme=S.theme==='dark'?'dark':'light';const b=$('#themeBtn');if(b){const dark=S.theme==='dark';b.textContent=dark?'☀️':'🌙';b.setAttribute('aria-label',dark?'Gunakan mode terang':'Aktifkan mode gelap');b.setAttribute('aria-pressed',String(dark))}}
+function activate(u){cur=u;S=normalize(u.data,u.name);u.data=S;authData.activeEmail=u.email;if(!saveAuth()){cur=null;return false}applyTheme();document.body.classList.remove('auth-view');$('#auth').hidden=true;$('#app').hidden=false;buildSide();go(location.hash.slice(1)||'beranda');return true}
+async function submitAuth(e){
+  if(e.target.id!=='authForm')return;e.preventDefault();
+  const email=$('#aEmail').value.trim().toLowerCase(),pw=$('#aPw').value,err=$('#aErr');
+  if(!$('#aEmail').checkValidity()||!email){err.textContent='Masukkan alamat email yang valid.';return}
+  try{
+    if(authMode==='register'||authMode==='reset'){
+      if(pw.length<8){err.textContent='Password minimal 8 karakter.';return}
+      if(pw!==$('#aPw2').value){err.textContent='Password dan konfirmasi tidak sama.';return}
+      const salt=rndS();
+      if(authMode==='register'){
+        if(authData.users.some(u=>u.email===email)){err.textContent='Email ini sudah terdaftar. Silakan masuk.';return}
+        const name=($('#aName').value||'').trim(),u={email,name,salt:encS(salt),hash:await hash(pw,salt),data:defaultState(name)};
+        authData.users.push(u);if(!saveAuth()){authData.users.pop();return}activate(u);return}
+      const u=authData.users.find(x=>x.email===email);if(!u){err.textContent='Email tidak ditemukan di browser ini.';return}
+      u.salt=encS(salt);u.hash=await hash(pw,salt);saveAuth();authMode='login';authNotice=email;renderAuth('Password diperbarui. Silakan masuk.');return}
+    const u=authData.users.find(x=>x.email===email);
+    if(!pw||!u||await hash(pw,decS(u.salt))!==u.hash){err.textContent='Email atau password salah.';return}
+    activate(u);
+  }catch(x){err.textContent=x.message||'Terjadi kesalahan.'}
+}
+function exportBackup(){if(!cur||!save())return;const b={format:'nurku-account-backup',version:1,account:{email:cur.email,name:cur.name,salt:cur.salt,hash:cur.hash,data:S}};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));a.download='nurku-backup-'+TODAY+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Cadangan diunduh. Jangan bagikan file ini.')}
+async function importBackup(f){
+  let b;try{b=JSON.parse(await f.text())}catch(e){throw new Error('File bukan JSON yang valid.')}
+  const a=b&&b.account;if(!b||b.format!=='nurku-account-backup'||!a||typeof a.email!=='string'||typeof a.salt!=='string'||typeof a.hash!=='string'||!a.data)throw new Error('Format file bukan cadangan akun NurKu.');
+  const email=a.email.trim().toLowerCase();if(authData.users.some(u=>u.email===email))throw new Error('Akun dengan email ini sudah ada di browser ini.');
+  const u={email,name:String(a.name||''),salt:a.salt,hash:a.hash,data:normalize(a.data,a.name)};authData.users.push(u);if(!activate(u))authData.users.pop();else toast('Akun dan data berhasil dipindahkan.')}
+
+/* ---------- Navigasi ---------- */
+const NAV=[['Ibadah',[['beranda','🏠','Beranda'],['jadwal','🕌','Jadwal Sholat'],['tata','📿','Tata Cara Sholat']]],['Al-Qur’an & Hadits',[['quran','📖','Al-Qur’an'],['hadits','📜','Hadits'],['koreksi','🎙️','Koreksi Bacaan AI'],['tanya','💬','Tanya AI']]],['Momen Islami',[['hitung','🌙','Hitung Mundur'],['ucapan','🎉','Ucapan']]],['Akun',[['profil','👤','Profil']]]];
+const TITLES={};NAV.forEach(g=>g[1].forEach(n=>TITLES[n[0]]=n[2]));
+let scene='beranda';
+function buildSide(){$('#side').innerHTML=NAV.flatMap(g=>g[1]).map(n=>`<button type="button" data-a="go" data-v="${n[0]}" title="${n[2]}" class="${n[0]===scene?'on':''}" ${n[0]===scene?'aria-current="page"':''}><span aria-hidden="true">${n[1]}</span><span>${n[2]}</span></button>`).join('')}
+function go(s){if(!TITLES[s])s='beranda';if(s!=='quran'&&$('#audioPlayer')){$('#audioPlayer').pause();$('#audioPlayer').removeAttribute('src');$('#audioPlayer').load();$('#audioBar').hidden=true}scene=s;qN=s==='quran'?qN:0;if(location.hash!=='#'+s)location.hash=s;closeMenu();buildSide();applyTheme();$('#ttl').textContent=TITLES[s];window.scrollTo(0,0);SC[s]()}
+const openMenu=()=>{},closeMenu=()=>{$('#scrim').hidden=true};
+
+/* ---------- Jadwal sholat & notifikasi ---------- */
+const PN=[['Fajr','Subuh'],['Dhuhr','Dzuhur'],['Asr','Ashar'],['Maghrib','Maghrib'],['Isha','Isya']];
+let times=null,fired={};
+async function loadTimes(force){
+  const p=S.pray,loc=p.lat!=null?p.lat.toFixed(2)+','+p.lng.toFixed(2):p.city,key='nurku.times.'+TODAY+'.'+loc;
+  if(!force){try{const c=JSON.parse(localStorage.getItem(key));if(c){times=c;return c}}catch(e){}}
+  const dd=TODAY.split('-').reverse().join('-');
+  const u=p.lat!=null?`${API.adh}/timings/${dd}?latitude=${p.lat}&longitude=${p.lng}&method=20`:`${API.adh}/timingsByCity/${dd}?city=${encodeURIComponent(p.city)}&country=Indonesia&method=20`;
+  const j=await getJson(u),t={};Object.entries(j.data.timings).forEach(([k,v])=>t[k]=String(v).slice(0,5));t.hijri=j.data.date&&j.data.date.hijri?j.data.date.hijri.date:'';
+  times=t;try{localStorage.setItem(key,JSON.stringify(t))}catch(e){}return t}
+const secOf=t=>{const [h,m]=t.split(':').map(Number);return h*3600+m*60};
+function nextPrayer(){
+  if(!times)return null;const n=new Date(),now=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  for(const [k,l] of PN){const s=secOf(times[k]);if(s>now)return{l,t:times[k],left:s-now}}
+  return{l:'Subuh',t:times.Fajr,left:secOf(times.Fajr)+86400-now}}
+const hms=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.45,.9].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[523,659,784][i];g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.4);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.45)})}catch(e){}}
+let alertList=[];
+function notify(title,text){
+  alertList.unshift({id:Date.now(),title,text});alertList=alertList.slice(0,4);drawAlerts();if(S.pray.sound)beep();
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body:text,icon:undefined})}catch(e){}}
+function drawAlerts(){$('#alerts').innerHTML=alertList.map(a=>`<div class="al" role="status"><div class="t"><b>${esc(a.title)}</b><span class="mut">${esc(a.text)}</span></div><button class="btn alt sm" data-a="closeAl" data-v="${a.id}" aria-label="Tutup notifikasi">✕</button></div>`).join('')}
+function tick(){
+  if(!cur)return;const n=new Date();$('#clock').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  if(scene==='beranda')updateDailyMotivation(n);
+  const np=nextPrayer();
+  if(np&&$('#np')){$('#np').textContent=np.l+' '+np.t;$('#npc').textContent=hms(np.left)}
+  if(times&&S.pray.notif){const now=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+    PN.forEach(([k,l])=>{const s=secOf(times[k]),b=S.pray.before*60;
+      [[0,`Waktu sholat ${l} telah tiba (${times[k]}).`],[b,`${l} dalam ${S.pray.before} menit (${times[k]}).`]].forEach(([off,msg])=>{
+        if(off===0&&k!=='x'||b>0){const id=TODAY+k+off;if(now>=s-off&&now<s-off+60&&!fired[id]){fired[id]=1;notify('🕌 '+l,msg)}}})})}
+  if(scene==='hitung')countTick()}
+async function jadwal(){
+  const v=$('#view'),p=S.pray;
+  v.innerHTML=`<h2>Jadwal Sholat</h2><div class="card"><div class="row"><label style="flex:1;margin:0">Kota (Indonesia)<input id="city" value="${esc(p.city)}"></label><button class="btn" data-a="setCity">Cari</button><button class="btn alt" data-a="geo">📍 Lokasi saya</button></div><p class="mut">Perhitungan memakai metode Kemenag RI. ${p.lat!=null?'Memakai lokasi GPS.':''}</p></div><div id="tbl"><div class="card mut">Memuat jadwal…</div></div>
+  <div class="card"><h3>Notifikasi sholat</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nOn" style="width:auto;margin:0" ${p.notif?'checked':''}> Aktifkan pengingat waktu sholat</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nSnd" style="width:auto;margin:0" ${p.sound?'checked':''}> Bunyi pengingat</label><label>Ingatkan lebih awal<select id="nBef">${[0,5,10,15].map(m=>`<option value="${m}" ${p.before===m?'selected':''}>${m?m+' menit sebelum':'Hanya saat waktunya tiba'}</option>`).join('')}</select></label><p class="mut">Notifikasi berjalan selama NurKu terbuka di browser. Izinkan notifikasi browser agar muncul juga saat tab di latar belakang.</p><button class="btn alt sm" data-a="testN">Tes notifikasi</button></div>`;
+  try{const t=await loadTimes();if(scene!=='jadwal')return;
+    $('#tbl').innerHTML=`<div class="card"><div class="mut">${esc(p.lat!=null?'Lokasi GPS':p.city)} · ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${t.hijri?' · '+esc(t.hijri):''}</div>${[['Imsak','Imsak'],['Fajr','Subuh'],['Sunrise','Terbit'],['Dhuhr','Dzuhur'],['Asr','Ashar'],['Maghrib','Maghrib'],['Isha','Isya']].map(([k,l])=>`<div class="item"><div class="n"><b>${l}</b></div><b>${t[k]}</b></div>`).join('')}<p class="mut">Selisih 1–2 menit dengan jadwal masjid setempat itu wajar (ihtiyath).</p></div>`}
+  catch(e){$('#tbl').innerHTML=`<div class="card" style="border-color:var(--bad)">${esc(e.message)}. Periksa nama kota atau koneksi internet.</div>`}}
+
+/* ---------- Tata cara sholat ---------- */
+const NW='نَوَيْتُ الْوُضُوءَ لِرَفْعِ الْحَدَثِ الْأَصْغَرِ فَرْضًا لِلهِ تَعَالَى';
+const TC=[
+{g:'Bersuci',t:'Wudhu',w:'Sebelum sholat, menyentuh mushaf, thawaf',n:[['Niat',NW,'Nawaitul wudhuu-a liraf’il hadatsil ashghari fardhan lillaahi ta’aalaa']],s:['Baca basmalah, basuh kedua telapak tangan 3 kali.','Berkumur dan hirup air ke hidung 3 kali.','Basuh seluruh wajah 3 kali (niat dibaca saat membasuh wajah).','Basuh kedua tangan sampai siku 3 kali, mulai yang kanan.','Usap sebagian kepala (rukun), lalu usap kedua telinga.','Basuh kedua kaki sampai mata kaki 3 kali, mulai yang kanan.','Lakukan berurutan (tertib). Doa sesudahnya: Asyhadu allaa ilaaha illallaah wahdahu laa syariika lah, wa asyhadu anna Muhammadan ‘abduhu wa rasuuluh.','Pembatal: keluar sesuatu dari qubul/dubur, tidur nyenyak, hilang akal, menyentuh kemaluan tanpa penghalang (menurut Syafi’i), bersentuhan kulit dengan lawan jenis bukan mahram (menurut Syafi’i).']},
+{g:'Bersuci',t:'Tayammum',w:'Tidak ada air atau tidak boleh terkena air karena sakit',n:[['Niat','نَوَيْتُ التَّيَمُّمَ لِاسْتِبَاحَةِ الصَّلَاةِ فَرْضًا لِلهِ تَعَالَى','Nawaitut tayammuma listibaahatish shalaati fardhan lillaahi ta’aalaa']],s:['Siapkan debu atau tanah yang suci.','Baca niat, tepukkan kedua telapak tangan ke debu.','Usap wajah satu kali.','Tepuk lagi, lalu usap kedua tangan sampai siku.','Sah untuk satu sholat fardhu (dan sunnahnya).']},
+{g:'Bersuci',t:'Mandi wajib (junub)',w:'Setelah junub, haid, nifas, dan wiladah',n:[['Niat','نَوَيْتُ الْغُسْلَ لِرَفْعِ الْحَدَثِ الْأَكْبَرِ فَرْضًا لِلهِ تَعَالَى','Nawaitul ghusla liraf’il hadatsil akbari fardhan lillaahi ta’aalaa']],s:['Niat di hati saat air pertama menyentuh badan.','Bersihkan kotoran dan kemaluan, lalu berwudhu.','Siram kepala 3 kali, pastikan air sampai ke pangkal rambut.','Ratakan air ke seluruh tubuh, mulai sisi kanan lalu kiri. Rukunnya: niat dan meratakan air ke seluruh badan.']},
+{g:'Sholat wajib',t:'Urutan gerakan & bacaan sholat',w:'Berlaku untuk semua sholat',r:'Dasar semua sholat',s:['Berdiri menghadap kiblat, niat di hati bersamaan takbiratul ihram: Allahu akbar (الله أكبر).','Doa iftitah (sunnah), lalu membaca Al-Fatihah (rukun) dan satu surah pendek di dua rakaat pertama.','Ruku dengan tuma’ninah: Subhaana rabbiyal ‘azhiimi wa bihamdih (سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ) 3 kali.','I’tidal: Sami’allaahu liman hamidah (سَمِعَ اللهُ لِمَنْ حَمِدَهُ), lalu Rabbanaa lakal hamd (رَبَّنَا لَكَ الْحَمْدُ).','Sujud: Subhaana rabbiyal a’laa wa bihamdih (سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ) 3 kali.','Duduk di antara dua sujud: Rabbighfir lii warhamnii (رَبِّ اغْفِرْ لِي وَارْحَمْنِي).','Sujud kedua, lalu berdiri untuk rakaat berikutnya.','Tasyahud awal (rakaat ke-2 pada sholat 3 atau 4 rakaat): At-tahiyyaatul mubaarakaatush shalawaatuth thayyibaatu lillaah, assalaamu ‘alaika ayyuhan nabiyyu wa rahmatullaahi wa barakaatuh, assalaamu ‘alainaa wa ‘alaa ‘ibaadillaahish shaalihiin, asyhadu allaa ilaaha illallaah wa asyhadu anna Muhammadan rasuulullaah.','Tasyahud akhir: bacaan tasyahud ditambah shalawat: Allahumma shalli ‘alaa sayyidinaa Muhammad wa ‘alaa aali sayyidinaa Muhammad, lalu berdoa.','Salam ke kanan lalu ke kiri: Assalaamu’alaikum wa rahmatullaah (السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ).']},
+{g:'Sholat wajib',t:'Sholat fardhu 5 waktu',w:'Subuh 2, Dzuhur 4, Ashar 4, Maghrib 3, Isya 4 rakaat',r:'17 rakaat/hari',n:[['Subuh','أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلهِ تَعَالَى','Ushallii fardhash shubhi rak’ataini mustaqbilal qiblati adaa-an lillaahi ta’aalaa'],['Dzuhur','أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلهِ تَعَالَى','Ushallii fardhazh zhuhri arba’a raka’aatin mustaqbilal qiblati adaa-an lillaahi ta’aalaa'],['Ashar','أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلهِ تَعَالَى','Ushallii fardhal ‘ashri arba’a raka’aatin mustaqbilal qiblati adaa-an lillaahi ta’aalaa'],['Maghrib','أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلهِ تَعَالَى','Ushallii fardhal maghribi tsalaatsa raka’aatin mustaqbilal qiblati adaa-an lillaahi ta’aalaa'],['Isya','أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلهِ تَعَالَى','Ushallii fardhal ‘isyaa-i arba’a raka’aatin mustaqbilal qiblati adaa-an lillaahi ta’aalaa']],s:['Sebagai makmum tambahkan kata “makmuman”, sebagai imam “imaman”.','Dzuhur, Ashar, Isya: tasyahud awal di rakaat ke-2, salam di rakaat terakhir. Maghrib: tasyahud awal di rakaat ke-2.','Untuk gerakan dan bacaan, lihat “Urutan gerakan & bacaan sholat”.']},
+{g:'Sholat sunnah',t:'Sholat rawatib',w:'Mengiringi sholat fardhu',r:'10–12 rakaat',s:['Muakkad (sangat dianjurkan): 2 rakaat sebelum Subuh, 2 sebelum Dzuhur, 2 sesudah Dzuhur, 2 sesudah Maghrib, 2 sesudah Isya (ada riwayat tambahan 2 rakaat sebelum Dzuhur, total 12).','Ghairu muakkad: 2 sebelum Ashar, 2 sebelum Maghrib, 2 sebelum Isya.','Niat contoh: Ushallii sunnata qabliyyatish shubhi rak’ataini lillaahi ta’aalaa. Dikerjakan 2 rakaat salam.']},
+{g:'Sholat sunnah',t:'Sholat tahajud',w:'Malam hari setelah tidur, paling utama sepertiga malam terakhir',r:'2 rakaat atau lebih (salam tiap 2 rakaat)',n:[['Niat','أُصَلِّي سُنَّةَ التَّهَجُّدِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatat tahajjudi rak’ataini lillaahi ta’aalaa']],s:['Tidur terlebih dahulu (minimal sebentar) lalu bangun.','Berwudhu, kerjakan 2 rakaat salam, ulangi sesuai kemampuan (umumnya 2–8 rakaat).','Lanjutkan dengan istighfar, doa, dan sholat witir.']},
+{g:'Sholat sunnah',t:'Sholat witir',w:'Setelah Isya sampai sebelum Subuh',r:'1, 3, atau lebih (ganjil)',n:[['1 rakaat','أُصَلِّي سُنَّةً مِنَ الْوِتْرِ رَكْعَةً لِلهِ تَعَالَى','Ushallii sunnatan minal witri rak’atan lillaahi ta’aalaa'],['3 rakaat','أُصَلِّي سُنَّةً مِنَ الْوِتْرِ ثَلَاثَ رَكَعَاتٍ لِلهِ تَعَالَى','Ushallii sunnatan minal witri tsalaatsa raka’aatin lillaahi ta’aalaa']],s:['3 rakaat boleh 2 rakaat salam lalu 1 rakaat (lebih utama), atau 3 rakaat sekaligus.','Witir menjadi penutup sholat malam.']},
+{g:'Sholat sunnah',t:'Sholat dhuha',w:'Setelah matahari setinggi tombak sampai menjelang Dzuhur',r:'2 sampai 12 rakaat',n:[['Niat','أُصَلِّي سُنَّةَ الضُّحَى رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatadh dhuhaa rak’ataini lillaahi ta’aalaa']],s:['Salam setiap 2 rakaat.','Baca surah bebas; banyak yang membaca Asy-Syams dan Adh-Dhuha.']},
+{g:'Sholat sunnah',t:'Sholat tarawih',w:'Malam bulan Ramadhan setelah Isya',r:'8 atau 20 rakaat + witir',n:[['Niat','أُصَلِّي سُنَّةَ التَّرَاوِيحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلهِ تَعَالَى','Ushallii sunnatat taraawiihi rak’ataini mustaqbilal qiblati lillaahi ta’aalaa']],s:['Dikerjakan 2 rakaat salam; berjamaah lebih utama.','Jumlah 8 atau 20 rakaat sama-sama memiliki dasar; ikuti kebiasaan masjid setempat.','Ditutup dengan witir 3 rakaat.']},
+{g:'Sholat sunnah',t:'Istikharah, hajat, taubat, tahiyatul masjid',w:'Sesuai keperluan',r:'Masing-masing 2 rakaat',n:[['Istikharah','أُصَلِّي سُنَّةَ الِاسْتِخَارَةِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatal istikhaarati rak’ataini lillaahi ta’aalaa'],['Hajat','أُصَلِّي سُنَّةَ الْحَاجَةِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatal haajati rak’ataini lillaahi ta’aalaa'],['Taubat','أُصَلِّي سُنَّةَ التَّوْبَةِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatat taubati rak’ataini lillaahi ta’aalaa'],['Tahiyatul masjid','أُصَلِّي سُنَّةَ تَحِيَّةِ الْمَسْجِدِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnata tahiyyatil masjidi rak’ataini lillaahi ta’aalaa']],s:['Istikharah: sebelum memutuskan perkara penting; setelah salam membaca doa istikharah.','Tahiyatul masjid: dilakukan saat masuk masjid sebelum duduk.']},
+{g:'Sholat khusus',t:'Sholat Jumat',w:'Hari Jumat, waktu Dzuhur, wajib bagi laki-laki muslim yang mukim',r:'2 rakaat berjamaah setelah 2 khutbah',n:[['Niat','أُصَلِّي فَرْضَ الْجُمُعَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ مَأْمُومًا لِلهِ تَعَالَى','Ushallii fardhal jumu’ati rak’ataini mustaqbilal qiblati ma’muuman lillaahi ta’aalaa']],s:['Mandi, berpakaian bersih, dan datang lebih awal.','Dengarkan dua khutbah dengan tenang.','Sholat 2 rakaat dengan bacaan jahr. Perempuan, musafir tidak wajib, tetapi sholat Dzuhur.']},
+{g:'Sholat khusus',t:'Sholat Idul Fitri & Idul Adha',w:'1 Syawal dan 10 Dzulhijjah, setelah matahari terbit',r:'2 rakaat berjamaah',n:[['Idul Fitri','أُصَلِّي سُنَّةً لِعِيدِ الْفِطْرِ رَكْعَتَيْنِ مَأْمُومًا لِلهِ تَعَالَى','Ushallii sunnatan li’iidil fithri rak’ataini ma’muuman lillaahi ta’aalaa'],['Idul Adha','أُصَلِّي سُنَّةً لِعِيدِ الْأَضْحَى رَكْعَتَيْنِ مَأْمُومًا لِلهِ تَعَالَى','Ushallii sunnatan li’iidil adh-haa rak’ataini ma’muuman lillaahi ta’aalaa']],s:['Rakaat pertama: setelah iftitah, takbir tambahan 7 kali; rakaat kedua: setelah berdiri, takbir tambahan 5 kali (di antara takbir membaca tasbih).','Dilanjutkan Al-Fatihah dan surah, lalu khutbah setelah sholat.','Idul Fitri: makan dulu sebelum berangkat. Idul Adha: makan setelah sholat. Perbanyak takbir.']},
+{g:'Sholat khusus',t:'Sholat gerhana (kusuf & khusuf)',w:'Saat gerhana matahari (kusuf) atau bulan (khusuf)',r:'2 rakaat, tiap rakaat 2 ruku',n:[['Gerhana matahari','أُصَلِّي سُنَّةَ الْكُسُوفِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatal kusuufi rak’ataini lillaahi ta’aalaa'],['Gerhana bulan','أُصَلِّي سُنَّةَ الْخُسُوفِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatal khusuufi rak’ataini lillaahi ta’aalaa']],s:['Tiap rakaat: Al-Fatihah + surah panjang, ruku, i’tidal, Al-Fatihah + surah lagi, ruku kedua, i’tidal, lalu dua sujud.','Setelah salam ada khutbah. Perbanyak dzikir, sedekah, dan istighfar.']},
+{g:'Jenazah',t:'Sholat jenazah laki-laki',w:'Fardhu kifayah setelah jenazah dimandikan dan dikafani',r:'4 takbir, tanpa ruku dan sujud',n:[['Niat (makmum)','أُصَلِّي عَلَى هَذَا الْمَيِّتِ أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ الْكِفَايَةِ مَأْمُومًا لِلهِ تَعَالَى','Ushallii ‘alaa haadzal mayyiti arba’a takbiiraatin fardhal kifaayati ma’muuman lillaahi ta’aalaa']],s:['Berdiri, takbir pertama lalu baca Al-Fatihah.','Takbir kedua: shalawat — Allahumma shalli ‘alaa sayyidinaa Muhammad wa ‘alaa aali sayyidinaa Muhammad (اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ).','Takbir ketiga: doa untuk mayit — Allahummaghfir lahu warhamhu wa ‘aafihi wa’fu ‘anhu (اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ).','Takbir keempat: Allahumma laa tahrimnaa ajrahu wa laa taftinnaa ba’dahu waghfir lanaa wa lahu (اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ وَلَا تَفْتِنَّا بَعْدَهُ وَاغْفِرْ لَنَا وَلَهُ).','Salam ke kanan dan kiri. Sebagai imam, niat diganti “imaman”. Imam berdiri sejajar kepala jenazah laki-laki.']},
+{g:'Jenazah',t:'Sholat jenazah perempuan',w:'Fardhu kifayah setelah jenazah dimandikan dan dikafani',r:'4 takbir, tanpa ruku dan sujud',n:[['Niat (makmum)','أُصَلِّي عَلَى هَذِهِ الْمَيِّتَةِ أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ الْكِفَايَةِ مَأْمُومًا لِلهِ تَعَالَى','Ushallii ‘alaa haadzihil mayyitati arba’a takbiiraatin fardhal kifaayati ma’muuman lillaahi ta’aalaa']],s:['Urutan sama seperti jenazah laki-laki; yang berbeda niat dan kata ganti pada doa.','Takbir ketiga: Allahummaghfir lahaa warhamhaa wa ‘aafihaa wa’fu ‘anhaa (اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا وَعَافِهَا وَاعْفُ عَنْهَا).','Takbir keempat: Allahumma laa tahrimnaa ajrahaa wa laa taftinnaa ba’dahaa waghfir lanaa wa lahaa (اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهَا وَلَا تَفْتِنَّا بَعْدَهَا وَاغْفِرْ لَنَا وَلَهَا).','Imam berdiri sejajar bagian tengah (pinggang) jenazah perempuan.']},
+{g:'Musafir',t:'Jamak & qashar',w:'Dalam perjalanan jauh (sekitar 81 km menurut pendapat yang umum di Indonesia) yang mubah',r:'Qashar: 4 rakaat menjadi 2',n:[['Qashar Dzuhur','أُصَلِّي فَرْضَ الظُّهْرِ رَكْعَتَيْنِ قَصْرًا لِلهِ تَعَالَى','Ushallii fardhazh zhuhri rak’ataini qashran lillaahi ta’aalaa'],['Jamak taqdim Dzuhur+Ashar','أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ مَجْمُوعًا بِالْعَصْرِ جَمْعَ تَقْدِيمٍ لِلهِ تَعَالَى','Ushallii fardhazh zhuhri arba’a raka’aatin majmuu’an bil ‘ashri jam’a taqdiimin lillaahi ta’aalaa']],s:['Qashar hanya untuk sholat 4 rakaat (Dzuhur, Ashar, Isya). Subuh dan Maghrib tidak diqashar.','Jamak taqdim: dua sholat dikerjakan di waktu yang pertama; jamak ta’khir: di waktu yang kedua. Pasangannya Dzuhur–Ashar dan Maghrib–Isya.','Kombinasi jamak qashar boleh dilakukan sekaligus. Hukum rinci bisa berbeda antar mazhab; tanyakan ke ustaz bila ragu.']}
+];
+let tcQ='';
+function tata(){
+  const v=$('#view');  v.innerHTML=`<h2>Tata Cara Sholat</h2><p class="mut">Panduan dari bersuci sampai sholat jenazah. Mengikuti pendapat yang umum di Indonesia (mazhab Syafi’i); untuk perbedaan pendapat, tanyakan ke ustaz.</p><section class="card"><h3>Video panduan sholat lengkap</h3><p class="mut">Video dari NU Online; untuk belajar lebih mantap, tetap talaqqi langsung dengan guru atau ustaz.</p><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/My7anREara4?rel=0" title="Tuntunan sholat lengkap dan bacaannya - NU Online" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><a class="btn alt" style="display:inline-block;text-decoration:none;margin-top:10px" href="https://www.youtube.com/watch?v=My7anREara4" target="_blank" rel="noopener noreferrer">▶ Putar video langsung di YouTube</a></section><input id="tcq" type="search" placeholder="Cari: tahajud, jenazah, wudhu…" value="${esc(tcQ)}" aria-label="Cari tata cara"><div id="tcl"></div>`;tcList()}
+function tcList(){let g='';$('#tcl').innerHTML=TC.filter(x=>(x.t+x.g+x.w).toLowerCase().includes(tcQ.toLowerCase())).map(x=>{const h=x.g!==g?`<h3 style="margin-top:18px;color:var(--g1)">${x.g}</h3>`:'';g=x.g;
+  return h+`<details class="card" style="padding:12px 16px"><summary>${esc(x.t)}</summary><p class="mut">${esc(x.w)}${x.r?' · <b>'+esc(x.r)+'</b>':''}</p>${(x.n||[]).map(n=>`<div class="tf"><b>Niat ${esc(n[0])}</b><div class="ar" lang="ar">${n[1]}</div><div class="lt">${esc(n[2])}</div></div>`).join('')}<ol class="st">${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`}).join('')||'<p class="mut">Tidak ditemukan.</p>'}
+
+/* ---------- Al-Qur’an ---------- */
+let qList=null,qN=0,qData={},qTaf={},audio=null;
+async function getList(){if(qList)return qList;try{const c=JSON.parse(localStorage.getItem('nurku.surat'));if(c&&c.length===114)return qList=c}catch(e){}const j=await getJson(API.quran+'/surat');qList=j.data;try{localStorage.setItem('nurku.surat',JSON.stringify(qList.map(({nomor,nama,namaLatin,jumlahAyat,tempatTurun,arti})=>({nomor,nama,namaLatin,jumlahAyat,tempatTurun,arti}))))}catch(e){}return qList}
+async function getSurah(n){return qData[n]||(qData[n]=(await getJson(API.quran+'/surat/'+n)).data)}
+let qFilter='';
+async function quran(){
+  const v=$('#view');
+  if(!qN){v.innerHTML=`<h2>Al-Qur’an</h2><p class="mut">114 surah lengkap dengan teks Arab, latin, terjemahan Indonesia, audio, dan tafsir.</p>${S.last?`<div class="card row"><div style="flex:1">Terakhir dibaca: <b>${esc(S.last.name)}</b> ayat ${S.last.ayah}</div><button class="btn sm" data-a="openS" data-v="${S.last.n}" data-x="${S.last.ayah}">Lanjutkan</button></div>`:''}<input id="qq" type="search" placeholder="Cari surah: Al-Baqarah, Yasin, 36…" value="${esc(qFilter)}" aria-label="Cari surah"><div id="ql" class="card mut">Memuat daftar surah…</div>`;
+    try{await getList();if(scene==='quran'&&!qN)qRows()}catch(e){$('#ql').innerHTML=esc(e.message)+'. Periksa koneksi internet.'}return}
+  v.innerHTML='<div class="card mut">Memuat surah…</div>';
+  try{const s=await getSurah(qN);if(scene!=='quran')return;
+    v.innerHTML=`<button class="btn alt sm" data-a="backQ">← Daftar surah</button><div class="hero"><div class="ar" style="text-align:center;color:#fff" lang="ar">${esc(s.nama)}</div><h2 style="text-align:center;margin:0">${esc(s.namaLatin)}</h2><p class="mut" style="text-align:center;margin:0">${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</p></div>
+    <div class="row" style="margin-top:12px">${qN>1?`<button class="btn alt sm" data-a="openS" data-v="${qN-1}">← Sebelumnya</button>`:''}<button class="btn alt sm" data-a="playAll">▶ Putar seluruh surah</button>${qN<114?`<button class="btn alt sm" data-a="openS" data-v="${qN+1}">Berikutnya →</button>`:''}</div>
+    ${qN!==1&&qN!==9?'<div class="ar" style="text-align:center" lang="ar">بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ</div>':''}
+    ${s.ayat.map(a=>`<article class="ay" id="ay${a.nomorAyat}"><div class="row"><span class="badge">${a.nomorAyat}</span></div><div class="ar" lang="ar">${esc(a.teksArab)}</div><div class="lt">${esc(a.teksLatin)}</div><p>${esc(a.teksIndonesia)}</p><div class="row"><button class="btn alt sm" data-a="play" data-v="${a.nomorAyat}">▶ Dengar</button><button class="btn alt sm" data-a="tafsir" data-v="${a.nomorAyat}">Makna & tafsir</button><button class="btn alt sm" data-a="cek" data-v="${a.nomorAyat}">🎙️ Cek bacaan</button><button class="btn alt sm" data-a="mark" data-v="${a.nomorAyat}">🔖 Tandai</button></div><div class="tf" id="tf${a.nomorAyat}" hidden></div></article>`).join('')}`;
+    if(qJump){const el=$('#ay'+qJump);if(el)el.scrollIntoView();qJump=0}
+  }catch(e){v.innerHTML=`<div class="card" style="border-color:var(--bad)">${esc(e.message)}. <button class="btn sm" data-a="backQ">Kembali</button></div>`}}
+let qJump=0;
+function qRows(){const f=qFilter.toLowerCase();$('#ql').className='card';$('#ql').innerHTML=qList.filter(s=>!f||(s.namaLatin+' '+s.arti+' '+s.nomor).toLowerCase().includes(f)).map(s=>`<div class="item"><span class="badge">${s.nomor}</span><div class="n"><b>${esc(s.namaLatin)}</b><div class="mut">${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</div></div><div class="ar" style="font-size:1.4rem;line-height:1.6" lang="ar">${esc(s.nama)}</div><button class="btn sm" data-a="openS" data-v="${s.nomor}">Baca</button></div>`).join('')||'Tidak ditemukan.'}
+function playUrl(u,label='Audio Al-Qur’an'){
+  if(!u)return toast('Audio ayat ini tidak tersedia.');
+  if(scene!=='quran')return toast('Pemutar audio tersedia di halaman Al-Qur’an.');
+  audio=$('#audioPlayer');if(!audio)return toast('Pemutar audio tidak tersedia.');
+  audio.pause();audio.src=u;audio.load();$('#audioLabel').textContent=label;$('#audioBar').hidden=false;
+  audio.play().catch(()=>toast('Audio tidak dapat diputar. Gunakan tombol putar pada pemutar audio.'));
+  return audio
+}
+const ayUrl=a=>a.audio&&(a.audio['05']||Object.values(a.audio)[0]);
+
+/* ---------- Hadits ---------- */
+const HB=[['bukhari','Shahih Bukhari'],['muslim','Shahih Muslim'],['abu-dawud','Sunan Abu Daud'],['tirmidzi','Sunan Tirmidzi'],['nasai','Sunan Nasa’i'],['ibnu-majah','Sunan Ibnu Majah'],['ahmad','Musnad Ahmad'],['malik','Muwatha Malik'],['darimi','Sunan Darimi']];
+let hBook='bukhari',hPage=1,hInfo={},hSearch='',hResults=null,hMode='browse',hBusy=false;const HP=20,HR=300,hCorpus={};
+const searchText=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,'');
+function renderHadithResults(){
+  const el=$('#hl');if(!el)return;
+  const from=(hPage-1)*HP,to=Math.min(from+HP,hResults.length),page=hResults.slice(from,to);
+  el.className='card';
+  el.innerHTML=`<div class="row"><b>Hasil pencarian</b><span class="mut">${hResults.length.toLocaleString('id-ID')} hadits · ${HB.length} kitab</span></div>`+
+    (page.length?page.map(h=>`<article class="ay"><div class="row"><span class="badge" style="min-width:48px;border-radius:12px">${esc(h.number)}</span><b>${esc(h.bookName)}</b></div><div class="ar" lang="ar">${esc(h.arab)}</div><p>${esc(h.id)}</p><button class="btn alt sm" data-a="askH" data-v="${esc(h.bookName)} no. ${esc(h.number)}">💬 Tanya AI</button></article>`).join(''):'<p class="mut">Tidak ditemukan. Coba kata lain.</p>')+
+    `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn alt sm" data-a="hPrev" ${hPage<=1?'disabled':''}>← Sebelumnya</button><span class="mut">Halaman ${hPage} / ${Math.max(1,Math.ceil(hResults.length/HP))}</span><button class="btn alt sm" data-a="hNext" ${to>=hResults.length?'disabled':''}>Berikutnya →</button></div>`;
+}
+async function hadits(){
+  const v=$('#view'),from=(hPage-1)*HP+1,to=hPage*HP;
+  v.innerHTML=`<h2>Hadits</h2><p class="mut">Baca seluruh hadits dari sembilan kitab atau cari kata di teks Arab dan terjemahan Indonesia. Pencarian lintas kitab memeriksa seluruh koleksi dan mungkin perlu waktu saat pertama kali.</p><div class="card"><div class="grid2"><label>Kitab<select id="hb"><option value="all" ${hBook==='all'?'selected':''}>Semua kitab (pencarian)</option>${HB.map(b=>`<option value="${b[0]}" ${b[0]===hBook?'selected':''}>${b[1]}</option>`).join('')}</select></label><label>Loncat ke nomor<div class="row" style="flex-wrap:nowrap"><input id="hn" type="number" min="1" placeholder="mis. 1"><button class="btn sm" data-a="hJump">Buka</button></div></label></div><label style="margin-top:12px">Cari hadits<input id="hs" type="search" maxlength="100" placeholder="Kata dalam teks Arab atau terjemahan…" value="${esc(hSearch)}"></label><div class="row"><button class="btn" data-a="hSearch">Cari di semua 9 kitab</button><button class="btn alt" data-a="hClear">Tampilkan daftar hadits</button></div><div id="hprog" class="mut" aria-live="polite"></div><div class="progress" id="hprogbar" hidden><span></span></div></div><div id="hl" class="card mut">Memuat hadits…</div>`;
+  if(hMode==='search'&&hResults){renderHadithResults();return}
+  if(hBook==='all'){$('#hl').textContent='Pilih kata pencarian untuk menelusuri seluruh koleksi sembilan kitab.';return}
+  try{
+    const d=await getHadithJson(`${API.hadith}/hadith/${hBook}?page=${hPage}&limit=${HP}`),list=d.items,tot=Number(d.total)||(d.pagination&&Number(d.pagination.totalItems))||hInfo[hBook]||0;hInfo[hBook]=tot;
+    if(scene!=='hadits')return;
+    $('#hl').className='card';
+    $('#hl').innerHTML=`<div class="row"><b>${esc(d.name||HB.find(b=>b[0]===hBook)?.[1]||'')}</b><span class="mut">hadits ${from}–${Math.min(to,tot||to)}${tot?' dari '+tot:''}</span></div>`+
+      (list.length?list.map(h=>`<article class="ay"><span class="badge" style="min-width:48px;border-radius:12px">${esc(h.number)}</span><div class="ar" lang="ar">${esc(h.arab)}</div><p>${esc(h.id)}</p><button class="btn alt sm" data-a="askH" data-v="${esc(d.name||hBook)} no. ${esc(h.number)}">💬 Tanya AI</button></article>`).join(''):'<p class="mut">Hadits tidak tersedia untuk rentang ini.</p>')+
+      `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn alt sm" data-a="hPrev" ${hPage<=1?'disabled':''}>← Sebelumnya</button><span class="mut">Halaman ${hPage}${tot?' / '+Math.ceil(tot/HP):''}</span><button class="btn alt sm" data-a="hNext" ${tot&&to>=tot?'disabled':''}>Berikutnya →</button></div>`;
+  }catch(e){if(scene==='hadits')$('#hl').innerHTML=`${esc(e.message)}. Layanan data hadits sedang tidak tersedia. <button class="btn alt sm" data-a="hReload">Coba lagi</button>`}}
+
+async function searchAllHadith(){
+  const query=($('#hs')?.value||'').trim();
+  if(query.length<2){toast('Masukkan minimal 2 karakter untuk mencari.');return}
+  if(hBusy)return;
+  hSearch=query;hMode='search';hResults=null;hPage=1;hBusy=true;hadits();
+  const status=$('#hprog'),bar=$('#hprogbar'),fill=bar&&bar.querySelector('span');
+  if(bar)bar.hidden=false;
+  const update=(done,total,label)=>{if(status)status.textContent=`${label} · ${done} dari ${total} bagian`;if(fill)fill.style.width=`${total?Math.round(done/total*100):0}%`};
+  try{
+    const books=HB.map(([id,name])=>({id,name}));
+    const scan={};
+    const first=Array(books.length);let bookIndex=0;
+    update(0,books.length,'Mengambil daftar kitab');
+    await Promise.all(Array.from({length:3},async()=>{
+      while(bookIndex<books.length){
+        const i=bookIndex++,b=books[i];
+        if(hCorpus[b.id]){first[i]={book:b,total:hInfo[b.id]||hCorpus[b.id].length,cached:true};continue}
+        const d=await getHadithJson(`${API.hadith}/hadith/${b.id}?page=1&limit=${HR}`);
+        const rows=d.items,total=Number(d.total)||(d.pagination&&Number(d.pagination.totalItems))||rows.length;
+        scan[b.id]=rows.map(x=>({...x,bookName:d.name||b.name,bookId:b.id}));
+        first[i]={book:b,total,cached:false};
+        update(i+1,books.length,'Mengambil daftar kitab');
+      }
+    }));
+    const jobs=[];
+    first.forEach(({book,total,cached})=>{if(!cached)for(let page=2;page<=Math.ceil(total/HR);page++)jobs.push({book,page})});
+    let done=0;update(0,jobs.length+books.length,'Memuat koleksi hadis');
+    const collect=async job=>{
+      const d=await getHadithJson(`${API.hadith}/hadith/${job.book.id}?page=${job.page}&limit=${HR}`);
+      scan[job.book.id]=scan[job.book.id]||[];
+      scan[job.book.id].push(...d.items.map(x=>({...x,bookName:d.name||job.book.name,bookId:job.book.id})));
+      update(++done,jobs.length+books.length,`Memuat ${job.book.name}`);
+    };
+    done=books.length;update(done,jobs.length+books.length,'Menyiapkan koleksi');
+    let index=0;
+    const workers=Array.from({length:2},async()=>{while(index<jobs.length){const job=jobs[index++];await collect(job)}});
+    await Promise.all(workers);
+    first.forEach(({book})=>{if(!hCorpus[book.id])hCorpus[book.id]=scan[book.id]||[]});
+    const q=searchText(query);
+    hResults=books.flatMap(b=>(hCorpus[b.id]||[]).filter(h=>searchText(`${h.arab||''} ${h.id||''}`).includes(q)).map(h=>({bookName:h.bookName||b.name,number:h.number,arab:h.arab||'',id:h.id||''})));
+    hInfo=Object.assign(hInfo,...first.map(x=>({[x.book.id]:x.total})));
+    if(scene==='hadits'){hadits();toast(`Ditemukan ${hResults.length.toLocaleString('id-ID')} hadits.`)}
+  }catch(e){
+    if(scene==='hadits'){status.textContent=`Pencarian belum selesai: ${e.message}. Periksa koneksi lalu coba lagi.`;if(fill)fill.style.width='0%'}
+    hMode='browse';hResults=null;
+  }finally{hBusy=false}
+}
+
+/* ---------- AI: koreksi bacaan ---------- */
+let K={n:1,a:1},rec=null,recStream=null,recTimer=0;
+async function aiHealth(){
+  try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok)throw new Error();const j=await r.json();return j.configured?{ready:true,text:'AI siap digunakan.'}:{ready:false,text:'AI belum aktif: GEMINI_API_KEY belum disetel. Isi di .env lokal lalu mulai ulang server, atau tambahkan sebagai environment variable Vercel.'}}
+  catch(e){return{ready:false,text:'Status layanan AI tidak dapat diperiksa. Pastikan server dan endpoint /api/health berjalan.'}}
+}
+function showAiHealth(){
+  aiHealth().then(s=>{const el=$('#aiStatus');if(el){el.textContent=s.text;el.style.borderColor=s.ready?'var(--g2)':'var(--gold)'}})
+}
+async function koreksi(){
+  const v=$('#view');v.innerHTML='<h2>Koreksi Bacaan AI</h2><div class="card mut">Memuat…</div>';
+  try{const L=await getList(),s=await getSurah(K.n),a=s.ayat[Math.min(K.a,s.ayat.length)-1];if(scene!=='koreksi')return;
+    v.innerHTML=`<h2>Koreksi Bacaan AI</h2><p class="mut">Pilih ayat, tekan mikrofon, bacalah dengan jelas, lalu tekan lagi untuk berhenti (maksimal 45 detik). AI mendengarkan dan menjelaskan bagian yang kurang pas. Hasilnya perkiraan untuk membantu belajar dan tidak menggantikan guru mengaji.</p><div id="aiStatus" class="card mut" aria-live="polite">Memeriksa kesiapan AI…</div>
+    <div class="card"><div class="grid2"><label>Surah<select id="ks">${L.map(x=>`<option value="${x.nomor}" ${x.nomor===K.n?'selected':''}>${x.nomor}. ${esc(x.namaLatin)}</option>`).join('')}</select></label><label>Ayat<select id="ka">${s.ayat.map(x=>`<option ${x.nomorAyat===a.nomorAyat?'selected':''}>${x.nomorAyat}</option>`).join('')}</select></label></div>
+    <div class="ar" lang="ar">${esc(a.teksArab)}</div><div class="lt">${esc(a.teksLatin)}</div><p class="mut">${esc(a.teksIndonesia)}</p>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="kc" style="width:auto;margin:4px 0 0"> Saya setuju rekaman suara dikirim ke Google Gemini hanya untuk dianalisis.</label>
+    <button class="rec" id="recBtn" data-a="rec" aria-label="Mulai merekam">🎙️</button><p class="mut" style="text-align:center" id="recSt">Tekan untuk mulai merekam</p><p class="mut">Mikrofon memerlukan izin browser dan HTTPS atau localhost.</p></div><div id="kres"></div>`;showAiHealth()}
+  catch(e){v.innerHTML=`<div class="card" style="border-color:var(--bad)">${esc(e.message)}</div>`}}
+async function toWav(blob){const c=new (window.AudioContext||window.webkitAudioContext)(),b=await c.decodeAudioData(await blob.arrayBuffer());if(c.close)c.close();const sr=16000,o=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*sr)),sr),src=o.createBufferSource();src.buffer=b;src.connect(o.destination);src.start();const d=(await o.startRendering()).getChannelData(0),dv=new DataView(new ArrayBuffer(44+d.length*2)),w=(p,s)=>[...s].forEach((ch,i)=>dv.setUint8(p+i,ch.charCodeAt(0)));w(0,'RIFF');dv.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++){const s=Math.max(-1,Math.min(1,d[i]));dv.setInt16(44+i*2,s<0?s*32768:s*32767,true)}return dv.buffer}
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+async function postAI(body){let r;try{r=await fetch(API.ai,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Tidak dapat menghubungi server AI.')}const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error(r.status===404?'Fitur AI belum terpasang. Deploy seluruh folder proyek, termasuk folder api.':'Respons server tidak valid.')}if(!r.ok)throw new Error(j.error||'Permintaan AI gagal.');return j}
+async function toggleRec(){
+  const btn=$('#recBtn'),st=$('#recSt');
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!$('#kc').checked){toast('Centang persetujuan pengiriman rekaman dulu.');return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Browser ini belum mendukung perekaman suara.');return}
+  if(!window.isSecureContext){toast('Mikrofon hanya tersedia di HTTPS atau localhost.');return}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(e.name==='NotAllowedError'?'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan situs.':e.name==='NotFoundError'?'Mikrofon tidak ditemukan.':'Tidak dapat mengakses mikrofon. Periksa izin browser.');return}
+  const verse={n:K.n,a:K.a},chunks=[];
+  try{
+    const mime=typeof MediaRecorder.isTypeSupported==='function'?['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t)):'';
+    rec=new MediaRecorder(recStream,mime?{mimeType:mime}:undefined);
+  }catch(e){recStream.getTracks().forEach(t=>t.stop());toast('Browser tidak dapat memulai perekaman audio.');return}
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onerror=()=>{clearTimeout(recTimer);recStream.getTracks().forEach(t=>t.stop());btn.classList.remove('live');btn.disabled=false;st.textContent='Perekaman gagal. Coba lagi.'};
+  rec.onstop=async()=>{clearTimeout(recTimer);recStream.getTracks().forEach(t=>t.stop());btn.classList.remove('live');$('#ks').disabled=false;$('#ka').disabled=false;btn.disabled=true;st.textContent='AI sedang mendengarkan…';
+    try{const s=await getSurah(verse.n),a=s.ayat[verse.a-1],wav=await toWav(new Blob(chunks,{type:rec.mimeType||'audio/webm'})),r=await postAI({mode:'recite',consent:true,audio:b64(wav),surah:s.namaLatin,ayah:verse.a,arab:a.teksArab});
+      if(scene!=='koreksi')return;const col=r.score>=80?'var(--g2)':r.score>=50?'var(--gold)':'var(--bad)';
+      $('#kres').innerHTML=`<div class="card">${r.ok?`<div class="ring" style="background:conic-gradient(${col} ${r.score*3.6}deg,var(--soft) 0)"><span style="background:#fff;border-radius:50%;width:84px;height:84px;display:grid;place-items:center">${r.score}</span></div>`:''}<p style="text-align:center"><b>${esc(r.summary)}</b></p>${r.strengths.length?`<h3>Sudah baik</h3><ul>${r.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.issues.length?`<h3>Perlu diperbaiki</h3>${r.issues.map(x=>`<div class="tf"><div class="ar" style="font-size:1.4rem;line-height:1.8" lang="ar">${esc(x.word)}</div><b>${esc(x.problem)}</b><br><span class="mut">Saran: ${esc(x.tip)}</span></div>`).join('')}`:''}<p class="mut">Hasil AI berupa perkiraan. Pastikan bacaanmu ditalaqqi langsung dengan guru.</p></div>`}
+    catch(e){const result=$('#kres');if(result&&scene==='koreksi')result.innerHTML=`<div class="card" style="border-color:var(--bad)">${esc(e.message)}</div>`}
+    if($('#recBtn')){btn.disabled=false;st.textContent='Tekan untuk merekam lagi'}};
+  try{rec.start();btn.classList.add('live');$('#ks').disabled=true;$('#ka').disabled=true;st.textContent='Merekam… tekan lagi untuk berhenti';recTimer=setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),45000)}
+  catch(e){recStream.getTracks().forEach(t=>t.stop());btn.disabled=false;toast('Perekaman gagal dimulai. Coba lagi.')}
+}
+
+/* ---------- AI: tanya jawab (terbatas) ---------- */
+let askCtx='';
+function tanya(){
+  const v=$('#view');v.innerHTML=`<h2>Tanya AI</h2><p class="mut">Asisten ini hanya menjawab seputar <b>Al-Qur’an dan hadits</b>. Pertanyaan di luar itu akan ditolak. Jawaban bukan fatwa; untuk persoalan pribadi, tanyakan kepada ustaz atau ulama.</p><div id="aiStatus" class="card mut" aria-live="polite">Memeriksa kesiapan AI…</div><div class="card"><div id="chat">${S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join('')||'<p class="mut">Contoh: “Apa kandungan Surah Al-Ikhlas?” atau “Apa penjelasan hadits niat?”</p>'}</div>${askCtx?`<p class="mut">Konteks: ${esc(askCtx)} <button class="btn alt sm" data-a="clrCtx">Hapus</button></p>`:''}<label style="margin:10px 0 0">Pertanyaanmu<textarea id="qa" rows="3" maxlength="600"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" data-a="send" id="sendB">Kirim</button><button class="btn alt" data-a="clrChat">Hapus riwayat</button></div></div>`;showAiHealth()}
+async function sendAsk(){
+  const q=($('#qa').value||'').trim();if(!q)return toast('Tulis pertanyaan dulu.');
+  S.chat.push({r:'u',t:q});$('#qa').value='';$('#sendB').disabled=true;$('#chat').innerHTML=S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join('')+'<div class="msg a mut">Sedang menjawab…</div>';
+  try{const r=await postAI({mode:'ask',question:q,context:askCtx});S.chat.push({r:'a',t:r.answer})}catch(e){S.chat.push({r:'a',t:'⚠️ '+e.message})}
+  S.chat=S.chat.slice(-30);save();if(scene==='tanya')tanya()}
+
+/* ---------- Hijriyah, hitung mundur, kembang api ---------- */
+const HM=['Muharram','Safar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab','Sya’ban','Ramadhan','Syawal','Dzulkaidah','Dzulhijjah'];
+const hf=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
+function hij(d){const p={};hf.formatToParts(new Date(d.getTime()+S.hOff*864e5)).forEach(x=>p[x.type]=x.value);return{d:+p.day,m:+p.month,y:parseInt(p.year)}}
+function seasonalGreeting(h=hij(new Date())){
+  if(h.m===9)return{title:'Ramadhan Mubarak!',text:`Selamat berpuasa hari ke-${h.d} Ramadhan ${h.y} H. Semoga ibadahmu penuh berkah.`};
+  if(h.m===10&&h.d<=3)return{title:'Selamat Hari Raya Idul Fitri!',text:`1 Syawal ${h.y} H · Taqabbalallahu minna wa minkum.`};
+  if(h.m===12&&h.d>=10&&h.d<=13)return{title:'Selamat Hari Raya Idul Adha!',text:`${h.d} Dzulhijjah ${h.y} H · Taqabbalallahu minna wa minkum.`};
+  return null;
+}
+function maybeCelebrate(surface){
+  const h=hij(new Date());
+  if(h.m!==9||h.d!==1)return;
+  const key=`nurku.ramadhan.${iso(new Date())}.${surface}`;
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+  fireworks(7);
+}
+function nextHij(m,d){const b=new Date();b.setHours(0,0,0,0);for(let i=0;i<420;i++){const x=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i),h=hij(x);if(h.m===m&&h.d===d)return x}return null}
+const EV=[['Awal Ramadhan (mulai puasa)',9,1],['Idul Fitri (1 Syawal)',10,1],['Idul Adha (10 Dzulhijjah)',12,10]];
+function hitung(){
+  const h=hij(new Date()),st=h.m===9?`Sedang bulan Ramadhan, hari ke-${h.d}. Selamat berpuasa!`:h.m===10&&h.d<=3?'Selamat Hari Raya Idul Fitri! Taqabbalallahu minna wa minkum.':h.m===12&&h.d>=10&&h.d<=13?'Selamat Hari Raya Idul Adha!':'';
+  $('#view').innerHTML=`<h2>Hitung Mundur</h2><div class="card"><b>${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</b><div class="mut">${h.d} ${HM[h.m-1]} ${h.y} H</div>${st?`<p style="font-weight:700;color:var(--g1)">${st}</p>`:''}</div>
+  ${EV.map((e,i)=>`<div class="hero"><div class="mut">${e[0]}</div><div class="big" id="cd${i}">–</div><div class="mut" id="cdd${i}"></div></div>`).join('')}
+  <div class="card"><label>Koreksi tanggal Hijriyah<select id="hoff"><option value="-1" ${S.hOff===-1?'selected':''}>Mundur 1 hari</option><option value="0" ${S.hOff===0?'selected':''}>Sesuai kalender Umm al-Qura</option><option value="1" ${S.hOff===1?'selected':''}>Maju 1 hari</option></select></label><p class="mut">Tanggal bersifat perkiraan. Pemerintah Indonesia menetapkan awal Ramadhan dan hari raya lewat sidang isbat, jadi sesuaikan bila berbeda.</p><button class="btn alt" data-a="fxTest">🎆 Lihat efek kembang api</button></div>`;
+  evDates=EV.map(e=>nextHij(e[1],e[2]));countTick();
+  maybeCelebrate('hitung')}
+let evDates=[];
+function countTick(){evDates.forEach((d,i)=>{const el=$('#cd'+i);if(!el||!d)return;const ms=d-new Date();if(ms<=0){el.textContent='Hari ini 🎉';return}const s=Math.floor(ms/1000);el.textContent=`${Math.floor(s/86400)} hari ${String(Math.floor(s%86400/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;$('#cdd'+i).textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})})}
+let fxP=[];
+function burst(x,y){const h=Math.random()*360;for(let i=0;i<70;i++){const a=Math.PI*2*i/70,s=1+Math.random()*3.2;fxP.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70,h:h+Math.random()*40})}}
+function fireworks(sec){const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';const end=Date.now()+sec*1000;let last=0;
+  (function f(t){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
+    if(Date.now()<end&&t-last>450){last=t;burst(Math.random()*c.width,Math.random()*c.height*.55+40)}
+    fxP=fxP.filter(p=>p.l>0);fxP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;x.fillStyle=`hsla(${p.h},100%,60%,${p.l/70})`;x.fillRect(p.x,p.y,2.6,2.6)});
+    if(Date.now()<end||fxP.length)requestAnimationFrame(f);else{c.style.display='none';x.clearRect(0,0,c.width,c.height)}})(0)}
+
+/* ---------- Ucapan ---------- */
+const UC=[['Ramadhan','Marhaban ya Ramadhan! Selamat menunaikan ibadah puasa. Semoga Allah menerima amal ibadah kita dan menjadikan Ramadhan ini penuh berkah.'],['Idul Fitri','Taqabbalallahu minna wa minkum, shiyamana wa shiyamakum. Selamat Hari Raya Idul Fitri, mohon maaf lahir dan batin.'],['Idul Adha','Selamat Hari Raya Idul Adha. Semoga keikhlasan berkurban mendekatkan kita kepada Allah. Taqabbalallahu minna wa minkum.'],['Jumat berkah','Selamat hari Jumat. Semoga Jumat ini penuh berkah, dosa terampuni, dan doa dikabulkan.'],['Tahun baru Hijriyah','Selamat Tahun Baru Islam. Semoga tahun ini membawa kita menjadi pribadi yang lebih baik dan dekat dengan Allah.'],['Maulid Nabi','Selamat memperingati Maulid Nabi Muhammad ﷺ. Semoga kita dapat meneladani akhlak beliau.'],['Isra Mi’raj','Selamat memperingati Isra Mi’raj. Semoga kita semakin menjaga sholat sebagai tiang agama.']];
+let ucI=0;
+function ucapan(){
+  const nm=S.name?` ${S.name}`:'';
+  $('#view').innerHTML=`<h2>Ucapan</h2><div class="card"><div class="row">${UC.map((u,i)=>`<button class="chip ${i===ucI?'on':''}" data-a="ucPick" data-v="${i}">${u[0]}</button>`).join('')}</div><label style="margin-top:12px">Teks ucapan<textarea id="ucT" rows="5">${esc(UC[ucI][1])}\n\n– ${esc(S.name||'NurKu')}</textarea></label><div class="row"><button class="btn" data-a="ucCopy">Salin</button><button class="btn alt" data-a="ucWa">Kirim via WhatsApp</button><button class="btn alt" data-a="fxTest">🎆 Kembang api</button></div></div>`}
+
+/* ---------- Beranda & profil ---------- */
+const QURAN_MOTIVATIONS=[
+  {quote:'Sesungguhnya Allah tidak mengubah keadaan suatu kaum hingga mereka mengubah apa yang ada pada diri mereka.',reference:'QS. Ar-Ra‘d: 11',surah:13,ayah:11,reflection:'Perubahan baik dimulai dari ikhtiar yang dilakukan hari ini.'},
+  {quote:'Maka, sesungguhnya beserta kesulitan ada kemudahan.',reference:'QS. Al-Insyirah: 5',surah:94,ayah:5,reflection:'Kesulitan tidak menutup jalan menuju kemudahan.'},
+  {quote:'Allah tidak membebani seseorang, kecuali menurut kesanggupannya.',reference:'QS. Al-Baqarah: 286',surah:2,ayah:286,reflection:'Jalani ujian selangkah demi selangkah sambil memohon pertolongan Allah.'},
+  {quote:'Janganlah berputus asa dari rahmat Allah. Sesungguhnya Allah mengampuni dosa semuanya.',reference:'QS. Az-Zumar: 53',surah:39,ayah:53,reflection:'Selalu ada kesempatan untuk kembali dan memohon rahmat Allah.'},
+  {quote:'Orang-orang yang berusaha dengan sungguh-sungguh untuk (mencari keridaan) Kami benar-benar akan Kami tunjukkan kepada mereka jalan-jalan Kami.',reference:'QS. Al-‘Ankabut: 69',surah:29,ayah:69,reflection:'Teruslah berusaha menapaki jalan kebaikan.'},
+  {quote:'Janganlah kamu (merasa) lemah dan jangan (pula) bersedih hati, padahal kamu paling tinggi (derajatnya) jika kamu orang-orang mukmin.',reference:'QS. Ali ‘Imran: 139',surah:3,ayah:139,reflection:'Tetap teguh dan jangan menyerah dalam iman.'},
+  {quote:'Mohonlah pertolongan (kepada Allah) dengan sabar dan salat. Sesungguhnya Allah beserta orang-orang yang sabar.',reference:'QS. Al-Baqarah: 153',surah:2,ayah:153,reflection:'Hadapi kesulitan dengan sabar, doa, dan salat.'},
+  {quote:'Ingatlah, bahwa hanya dengan mengingat Allah hati akan selalu tenteram.',reference:'QS. Ar-Ra‘d: 28',surah:13,ayah:28,reflection:'Luangkan waktu untuk berzikir dan menenangkan hati.'}
+];
+function updateDailyMotivation(date=new Date()){
+  const el=$('#homeMotivation');if(!el)return;
+  const dayKey=iso(date);if(el.dataset.day===dayKey)return;
+  const dayNumber=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5);
+  const m=QURAN_MOTIVATIONS[(dayNumber%QURAN_MOTIVATIONS.length+QURAN_MOTIVATIONS.length)%QURAN_MOTIVATIONS.length];
+  el.dataset.day=dayKey;
+  el.innerHTML=`<div class="eyebrow">MOTIVASI AL-QUR’AN HARI INI</div><blockquote class="home-verse">“${esc(m.quote)}”</blockquote><div class="home-citation">${esc(m.reference)}</div><p class="mut">Renungan: ${esc(m.reflection)}</p><p class="mut">Ayat pengingat berganti otomatis setiap hari.</p><button class="btn alt sm" data-a="openS" data-v="${m.surah}" data-x="${m.ayah}">Baca ayat lengkap</button>`;
+}
+async function beranda(){
+  const h=hij(new Date()),season=seasonalGreeting(h),v=$('#view'),greetingName=S.name?esc(S.name):'Sahabat NurKu';
+  v.innerHTML=`<h2>Assalamu’alaikum, ${greetingName}</h2><div class="hero"><div class="mut">Sholat berikutnya</div><div class="big" id="np">–</div><div class="big" style="font-size:1.6rem" id="npc"></div><div class="mut">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${h.d} ${HM[h.m-1]} ${h.y} H</div></div>${season?`<div class="ramadan-banner"><b>${esc(season.title)}</b><span>${esc(season.text)}</span></div>`:''}<section class="home-intro" id="homeMotivation"></section>
+  <div class="sg">${[['jadwal','🕌','Jadwal'],['quran','📖','Al-Qur’an'],['hadits','📜','Hadits'],['tata','📿','Tata cara'],['koreksi','🎙️','Koreksi AI'],['hitung','🌙','Hitung mundur']].map(x=>`<div><button class="btn alt" style="width:100%" data-a="go" data-v="${x[0]}">${x[1]} ${x[2]}</button></div>`).join('')}</div>
+  ${S.last?`<div class="card row"><div style="flex:1">Terakhir dibaca: <b>${esc(S.last.name)}</b> ayat ${S.last.ayah}</div><button class="btn sm" data-a="openS" data-v="${S.last.n}" data-x="${S.last.ayah}">Lanjutkan</button></div>`:''}${S.marks.length?`<div class="card"><h3>Penanda ayat</h3>${S.marks.slice(-5).reverse().map(m=>`<div class="item"><div class="n"><b>${esc(m.name)}</b> ayat ${m.ayah}</div><button class="btn alt sm" data-a="openS" data-v="${m.n}" data-x="${m.ayah}">Buka</button></div>`).join('')}</div>`:''}`;
+  updateDailyMotivation();
+  maybeCelebrate('beranda');
+  try{await loadTimes();tick()}catch(e){$('#np').textContent='Jadwal belum tersedia'}}
+function profil(){
+  $('#view').innerHTML=`<h2>Profil</h2><div class="card"><label>Email<input value="${esc(cur.email)}" disabled></label><label>Nama panggilan<input id="pn" maxlength="40" value="${esc(S.name)}"></label><button class="btn" data-a="saveP">Simpan</button></div>
+  <div class="card"><h3>Data</h3><p class="mut">Data tersimpan di browser ini. File cadangan berisi hash password, simpan secara pribadi.</p><div class="row"><button class="btn alt" data-a="exp">Ekspor akun & data</button><button class="btn bad" data-a="logout">Keluar</button></div></div>`}
+const SC={beranda,jadwal,tata,quran,hadits,koreksi,tanya,hitung,ucapan,profil};
+
+/* ---------- Event ---------- */
+const A={
+  menu:openMenu,go:v=>{if(v==='quran')qN=0;go(v)},closeAl:v=>{alertList=alertList.filter(a=>a.id!=v);drawAlerts()},
+  themeToggle:()=>{S.theme=S.theme==='dark'?'light':'dark';applyTheme();save()},
+  setCity:()=>{S.pray.city=$('#city').value.trim()||'Jakarta';S.pray.lat=null;S.pray.lng=null;save();jadwal()},
+  geo:()=>{if(!navigator.geolocation)return toast('Browser tidak mendukung lokasi.');navigator.geolocation.getCurrentPosition(p=>{S.pray.lat=p.coords.latitude;S.pray.lng=p.coords.longitude;save();jadwal()},()=>toast('Izin lokasi ditolak. Cari berdasarkan nama kota.'))},
+  testN:async()=>{try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}notify('🕌 Tes notifikasi','Notifikasi NurKu berfungsi.')},
+  openS:(v,b)=>{qN=+v;qJump=+(b.dataset.x||0);if(scene!=='quran')go('quran');else{qFilter='';quran()}},backQ:()=>{qN=0;quran()},
+  play:v=>{const a=qData[qN].ayat[v-1];playUrl(ayUrl(a),`${qData[qN].namaLatin} · Ayat ${v}`)},
+  playAll:()=>{const s=qData[qN],u=s.audioFull&&(s.audioFull['05']||Object.values(s.audioFull)[0]);if(u)playUrl(u,`${s.namaLatin} · Seluruh surah`);else toast('Audio surah tidak tersedia.')},
+  tafsir:async v=>{const el=$('#tf'+v);if(!el.hidden){el.hidden=true;return}el.hidden=false;el.textContent='Memuat tafsir…';try{const t=qTaf[qN]||(qTaf[qN]=(await getJson(API.quran+'/tafsir/'+qN)).data),x=(t.tafsir||[]).find(y=>y.ayat==v);el.innerHTML=x?esc(x.teks):'Tafsir ayat ini belum tersedia.'}catch(e){el.textContent=e.message}},
+  cek:v=>{K={n:qN,a:+v};go('koreksi')},
+  mark:v=>{const s=qData[qN];S.marks=S.marks.filter(m=>!(m.n===qN&&m.ayah===+v));S.marks.push({n:qN,name:s.namaLatin,ayah:+v});S.last={n:qN,name:s.namaLatin,ayah:+v};save();toast('Ayat ditandai & disimpan sebagai terakhir dibaca.')},
+  hJump:()=>{const n=+$('#hn').value;if(hBook==='all')return toast('Pilih satu kitab untuk membuka nomor hadits.');if(n>0){hMode='browse';hResults=null;hPage=Math.ceil(n/HP);hadits()}},
+  hPrev:()=>{hPage=Math.max(1,hPage-1);if(hMode==='search'&&hResults)renderHadithResults();else hadits()},
+  hNext:()=>{hPage++;if(hMode==='search'&&hResults)renderHadithResults();else hadits()},
+  hSearch:searchAllHadith,hReload:hadits,
+  hClear:()=>{hSearch='';hResults=null;hMode='browse';hPage=1;if(hBook==='all')hBook='bukhari';hadits()},
+  askH:v=>{askCtx=v;go('tanya')},clrCtx:()=>{askCtx='';tanya()},clrChat:()=>{S.chat=[];save();tanya()},send:sendAsk,
+  rec:toggleRec,fxTest:()=>fireworks(8),
+  ucPick:v=>{ucI=+v;ucapan()},ucCopy:()=>{const t=$('#ucT');t.select();navigator.clipboard?navigator.clipboard.writeText(t.value).then(()=>toast('Ucapan disalin.')):(document.execCommand('copy'),toast('Ucapan disalin.'))},ucWa:()=>window.open('https://wa.me/?text='+encodeURIComponent($('#ucT').value),'_blank','noopener'),
+  saveP:()=>{S.name=$('#pn').value.trim();cur.name=S.name;save();toast('Profil disimpan.')},exp:exportBackup,
+  logout:()=>{save();cur=null;authData.activeEmail='';saveAuth();authMode='login';authNotice='';renderAuth()}
+};
+document.addEventListener('click',e=>{if(e.target.id==='scrim')return closeMenu();const m=e.target.closest('[data-mode]');if(m){authMode=m.dataset.mode;renderAuth();return}const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('submit',submitAuth);
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='tcq'){tcQ=t.value;tcList()}else if(t.id==='qq'){qFilter=t.value;qRows()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='hs'){e.preventDefault();searchAllHadith()}});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='bkFile'&&t.files[0]){try{await importBackup(t.files[0])}catch(x){renderAuth(x.message)}}
+  else if(t.id==='nOn'){S.pray.notif=t.checked;if(t.checked&&'Notification' in window&&Notification.permission==='default')try{await Notification.requestPermission()}catch(x){}save();toast(t.checked?'Pengingat sholat aktif.':'Pengingat dimatikan.')}
+  else if(t.id==='nSnd'){S.pray.sound=t.checked;save()}else if(t.id==='nBef'){S.pray.before=+t.value;save()}
+  else if(t.id==='hb'){hBook=t.value;hPage=1;hSearch='';hResults=null;hMode='browse';hadits()}
+  else if(t.id==='ks'){K={n:+t.value,a:1};koreksi()}else if(t.id==='ka'){K.a=+t.value;koreksi()}
+  else if(t.id==='hoff'){S.hOff=+t.value;save();hitung()}});
+addEventListener('hashchange',()=>{const s=location.hash.slice(1);if(cur&&s&&s!==scene)go(s)});
+setInterval(tick,1000);
+const act=authData.users.find(u=>u.email===authData.activeEmail);
+if(act)activate(act);else renderAuth();
+</script>
+</body>
+</html>
