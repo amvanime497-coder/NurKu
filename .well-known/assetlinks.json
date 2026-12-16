@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.nurku.twa",
+    "sha256_cert_fingerprints": ["1E:40:FC:42:A7:E7:54:18:2D:00:51:23:B8:D3:AA:D4:C3:90:45:9A:8F:40:62:E2:08:D6:BA:2E:53:84:CD:A4"]
+  }
+}]
