@@ -156,24 +156,54 @@ function susun(j,o={}){const L=[];
   q.forEach(s=>L.push({...s,r:'Rakaat '+r+' dari '+j}));}
  return L.concat(salam('duduk').map(s=>({...s,r:'Salam'})))}
 function jenazah(pr){const h=pr?'haa':'hu';return [S('berdiri','Berdiri & niat','Tanpa ruku’ dan sujud',''),takbir('Takbir 1'),S('sedekap','Membaca Al-Fatihah','',''),takbir('Takbir 2'),S('sedekap','Membaca shalawat','Allaahumma shalli ‘alaa Muhammad','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'),takbir('Takbir 3'),S('sedekap','Doa untuk jenazah','Allaahummaghfir la'+h+' warham'+h+'…',pr?'اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا':'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ'),takbir('Takbir 4'),S('sedekap','Doa setelah takbir keempat','Allaahumma laa tahrimnaa ajra'+h+'…',pr?'اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهَا':'اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ'),...salam('sedekap')].map(s=>({...s,r:'Sholat jenazah'}))}
+const niat=(N,judul)=>({n:'Niat '+judul,a:N[1],l:N[2]});
+const dgnNiat=(L,x)=>{L[0]={...L[0],...x,n:x.n+' (dibaca pelan, hadir di hati saat takbir)',d:9};return L};
+const NI=(a,l)=>['',a,l];
+const rawatib=(s,sa,w,wl)=>NI('أُصَلِّي سُنَّةَ '+sa+' رَكْعَتَيْنِ '+w+' لِلهِ تَعَالَى','Ushallii sunnata'+s+' rak’ataini '+wl+' lillaahi ta’aalaa');
+const AIR='air',DEBU='debu',MANDI='mandi';
+const B=(v,n,l,w,a='',d)=>({v,n,l,w,a,d});
+function bersuci(t,N){const x=niat(N,t);let L;
+ if(/wudhu/i.test(t))L=[B('siap',x.n,x.l,'',x.a,9),B('telapak','Basmalah & telapak tangan (3×)','Bismillaahir rahmaanir rahiim',AIR,'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ'),B('mulut','Berkumur (3×)','Sunnah',AIR),B('hidung','Membersihkan hidung (3×)','Sunnah',AIR),B('wajah','Basuh wajah (3×) + niat di hati','Rukun. '+x.l,AIR,x.a,9),B('tkanan','Tangan kanan sampai siku (3×)','Rukun',AIR),B('tkiri','Tangan kiri sampai siku (3×)','Rukun',AIR),B('kepala','Usap sebagian kepala','Rukun',AIR),B('telinga','Usap kedua telinga','Sunnah',AIR),B('kkanan','Kaki kanan sampai mata kaki (3×)','Rukun',AIR),B('kkiri','Kaki kiri sampai mata kaki (3×)','Rukun. Kerjakan berurutan (tertib)',AIR),B('doa','Doa sesudah wudhu','Asyhadu allaa ilaaha illallaah wahdahu laa syariika lah, wa asyhadu anna Muhammadan ‘abduhu wa rasuuluh','','أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',9)];
+ else if(/tayam/i.test(t))L=[B('siap','Siapkan debu suci','Menghadap kiblat, baca basmalah',DEBU),B('tepuk',x.n+' saat menepuk debu','Niat tetap di hati sampai mengusap wajah. '+x.l,DEBU,x.a,9),B('wajah','Usap wajah satu kali','Rukun',DEBU),B('tepuk','Tepukan kedua','Ambil debu lagi',DEBU),B('tkanan','Usap tangan kanan sampai siku','Rukun',DEBU),B('tkiri','Usap tangan kiri sampai siku','Rukun. Kerjakan berurutan',DEBU)];
+ else L=[B('siap',x.n,x.l,'',x.a,9),B('telapak','Bersihkan kotoran dan kemaluan','Cuci tangan dan hilangkan najis',MANDI),B('wajah','Berwudhu','Sunnah sebelum mandi',MANDI),B('siram','Siram kepala (3×) + niat di hati','Niat saat air pertama mandi wajib mengenai badan. '+x.l,MANDI,x.a,9),B('skanan','Siram tubuh bagian kanan','Gosok dan ratakan',MANDI),B('skiri','Siram tubuh bagian kiri','Gosok dan ratakan',MANDI),B('rata','Ratakan air ke seluruh tubuh','Rukun: termasuk lipatan kulit dan pangkal rambut',MANDI)];
+ return L.map(s=>({...s,r:t}))}
 function pilihan(t){
- if(/jenazah/i.test(t))return [['Mulai',()=>jenazah(/perempuan/i.test(t))]];
- if(/fardhu|Urutan/i.test(t))return [['Subuh',2,{qunut:1}],['Dzuhur',4],['Ashar',4],['Maghrib',3],['Isya',4]].map(([n,j,o])=>[n,()=>susun(j,o)]);
- if(/witir/i.test(t))return [['1 rakaat',()=>susun(1)],['3 rakaat (2 + 1)',()=>susun(2).concat(susun(1))]];
- if(/Idul/i.test(t))return [['2 rakaat',()=>susun(2,{id:1})]];
- if(/gerhana/i.test(t))return [['2 rakaat',()=>susun(2,{gerhana:1})]];
- if(/Jamak/i.test(t))return [['Qashar 2 rakaat',()=>susun(2)]];
- return [['2 rakaat',()=>susun(2)]]}
-window.adaAnim=t=>/sholat|Istikharah|Jamak/i.test(t);
+ const x=TC.find(e=>e.t===t)||{},N=x.n||[];
+ const F=(TC.find(e=>/fardhu 5/i.test(e.t))||{}).n||[];
+ const P2=(nama,n,j=2,o)=>[nama,()=>dgnNiat(susun(j,o),niat(n,nama))];
+ if(/wudhu|tayam|mandi/i.test(t))return [['Mulai',()=>bersuci(t,N[0])]];
+ if(/jenazah/i.test(t))return [['Mulai',()=>dgnNiat(jenazah(/perempuan/i.test(t)),niat(N[0],'sholat jenazah'))]];
+ if(/fardhu|Urutan/i.test(t))return F.map((n,i)=>P2(n[0],n,[2,4,4,3,4][i],i?{}:{qunut:1}));
+ if(/rawatib/i.test(t))return [['Subuh','الصُّبْحِ','shubhi',1],['Dzuhur','الظُّهْرِ','zhuhri',1],['Dzuhur','الظُّهْرِ','zhuhri',0],['Ashar','الْعَصْرِ','‘ashri',1],['Maghrib','الْمَغْرِبِ','maghribi',1],['Maghrib','الْمَغْرِبِ','maghribi',0],['Isya','الْعِشَاءِ','‘isyaa-i',1],['Isya','الْعِشَاءِ','‘isyaa-i',0]].map(([w,a,l,q])=>P2((q?'Qabliyah ':'Ba’diyah ')+w,rawatib((q?' qabliyyatal ':' ba’diyyatal ')+l,a,q?'قَبْلِيَّةً':'بَعْدِيَّةً',''),2));
+ if(/witir/i.test(t))return [['1 rakaat',()=>dgnNiat(susun(1),niat(N[0],'witir 1 rakaat'))],['3 rakaat (2 + 1)',()=>dgnNiat(susun(2),niat(NI('أُصَلِّي سُنَّةً مِنَ الْوِتْرِ رَكْعَتَيْنِ لِلهِ تَعَالَى','Ushallii sunnatan minal witri rak’ataini lillaahi ta’aalaa'),'witir 2 rakaat')).concat(dgnNiat(susun(1),niat(N[0],'witir 1 rakaat')))]];
+ if(/Idul/i.test(t))return N.map(n=>P2(n[0],n,2,{id:1}));
+ if(/gerhana/i.test(t))return N.map(n=>P2(n[0],n,2,{gerhana:1}));
+ if(/Jamak/i.test(t)){const q=(w,a,l)=>P2('Qashar '+w,NI('أُصَلِّي فَرْضَ '+a+' رَكْعَتَيْنِ قَصْرًا لِلهِ تَعَالَى','Ushallii fardhal '+l+' rak’ataini qashran lillaahi ta’aalaa'));
+  return [P2('Qashar Dzuhur',N[0]),q('Ashar','الْعَصْرِ','‘ashri'),q('Isya','الْعِشَاءِ','‘isyaa-i'),['Jamak taqdim Dzuhur + Ashar',()=>dgnNiat(susun(4),niat(N[1],'jamak taqdim Dzuhur')).concat(dgnNiat(susun(4),niat(NI('أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ مَجْمُوعًا بِالظُّهْرِ جَمْعَ تَقْدِيمٍ لِلهِ تَعَالَى','Ushallii fardhal ‘ashri arba’a raka’aatin majmuu’an bizh zhuhri jam’a taqdiimin lillaahi ta’aalaa'),'jamak taqdim Ashar')))]]}
+ return N.map(n=>P2(n[0]==='Niat'?t:n[0],n))}
+window.adaAnim=t=>/sholat|Istikharah|Jamak|wudhu|tayam|mandi/i.test(t);
+/* tampak depan: siku & tangan kanan (kiri layar), lalu kiri */
+const H={siap:[112,132,118,168,188,132,182,168],telapak:[112,128,144,142,188,128,156,142],mulut:[108,122,142,78,190,132,182,168],hidung:[108,122,146,70,190,132,182,168],wajah:[100,108,136,62,200,108,164,62],tkanan:[108,130,100,154,190,142,106,132],tkiri:[110,142,194,132,192,130,200,154],kepala:[94,82,134,36,206,82,166,36],telinga:[94,100,124,64,206,100,176,64],kkanan:[112,140,118,196,170,150,128,214],kkiri:[130,150,172,214,188,140,182,196],doa:[102,128,108,90,198,128,192,90],tepuk:[110,134,130,178,190,134,170,178],siram:[96,90,132,34,204,90,168,34],skanan:[104,126,98,150,180,130,126,120],skiri:[120,130,174,120,196,126,202,150],rata:[106,134,136,120,194,134,164,120]};
+const HL={telapak:[[150,142]],mulut:[[150,76]],hidung:[[150,68]],wajah:[[150,60]],tkanan:[[108,140]],tkiri:[[192,140]],kepala:[[150,34]],telinga:[[128,60],[172,60]],kkanan:[[128,224]],kkiri:[[172,224]],siram:[[150,40]],skanan:[[122,130]],skiri:[[178,130]],rata:[[150,60],[124,140],[176,140],[150,190]]};
+function depan(c,s,wk,garis){const [a,b,m,n,e,f,g,h]=c;
+ let o=`<rect y="243" width="300" height="17" fill="#c9a66b"/>`
+ +garis([138,160,132,200,128,232],20,'#2f4858')+garis([162,160,168,200,172,232],20,'#2f4858')
+ +`<circle cx="128" cy="234" r="9" fill="#d9a06f"/><circle cx="172" cy="234" r="9" fill="#d9a06f"/>`
+ +garis([150,104,150,160],46,'#f7f7f2')+`<circle cx="150" cy="62" r="23" fill="#d9a06f"/><path d="M127 54a23 23 0 0 1 46 0z" fill="#1f7a5c"/><circle cx="142" cy="62" r="2.5"/><circle cx="158" cy="62" r="2.5"/>`
+ +garis([130,96,a,b,m,n],13,'#dfe5dc')+garis([170,96,e,f,g,h],13,'#dfe5dc')+`<circle cx="${m}" cy="${n}" r="8" fill="#d9a06f"/><circle cx="${g}" cy="${h}" r="8" fill="#d9a06f"/>`;
+ if(s.w===MANDI)o+=`<path d="M262 12H168v10" fill="none" stroke="#678" stroke-width="7"/><ellipse cx="160" cy="24" rx="18" ry="6" fill="#678"/>`;
+ if(s.w===DEBU)o+=`<rect x="102" y="184" width="96" height="14" rx="6" fill="#b59a72"/>`;
+ if(s.w)for(const [x,y] of HL[s.v]||[])for(let k=0;k<7;k++){const p=(wk*1.3+k/7)%1;o+=`<circle cx="${x-18+k*6}" cy="${y-18+p*36}" r="${s.w===DEBU?2.5:3}" fill="${s.w===DEBU?'#9a7b4f':'#2e9bd6'}" opacity="${1-p*.7}"/>`}
+ return o}
 
 window.animSholat=judul=>{
  const d=document.createElement('dialog');d.className='card';d.style.cssText='width:min(94vw,430px);max-height:94vh;overflow:auto;padding:14px;border:0;background:var(--card,Canvas);color:inherit;text-align:center';
  d.innerHTML=`<b></b><div class="pl" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0"></div><svg viewBox="0 0 300 260" style="width:100%;background:#e8f3ee;border-radius:14px"></svg><div class="mut r"></div><h3 class="n" style="margin:4px"></h3><div class="ar" lang="ar" style="text-align:center"></div><div class="lt l"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn alt">⏮</button><button class="btn">⏸ Jeda</button><button class="btn alt">⏭</button><button class="btn alt">Tutup</button></div>`;
  d.querySelector('b').textContent=judul;document.body.append(d);d.showModal();
  const $=s=>d.querySelector(s),svg=$('svg'),[,,,,prev,play,next,tutup]=[...Array(4),...[...d.querySelectorAll('button')]];
- let L=[],i=0,jalan=true,t=0,cur=[...P.berdiri],raf,lalu=performance.now();
+ let L=[],i=0,jalan=true,t=0,cur=[...P.berdiri],tgn=[...H.siap],raf,lalu=performance.now();
  const garis=(a,w,c)=>`<polyline points="${a}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
- function gambar(){const[hx,hy,sx,sy,px,py,lx,ly,kx,ky,ex,ey,mx,my]=cur,s=L[i]||{},to=s.x?.toleh,depan=cur[0]>190;
+ function gambar(){const q=L[i];if(q.v){svg.innerHTML=depan(tgn,q,lalu/1000,garis);return}const[hx,hy,sx,sy,px,py,lx,ly,kx,ky,ex,ey,mx,my]=cur,s=L[i]||{},to=s.x?.toleh,depan=cur[0]>190;
   const muka=to==='kanan'?[-6,6]:to==='kiri'?[]:[9];
   svg.innerHTML=`<rect y="243" width="300" height="17" fill="#c9a66b"/><rect x="90" y="240" width="150" height="6" rx="3" fill="#8a2f3d"/>`
   +garis([px,py,lx,ly,kx,ky],24,'#2f4858')+`<circle cx="${kx+4}" cy="${ky+3}" r="7" fill="#d9a06f"/>`
@@ -184,8 +214,8 @@ window.animSholat=judul=>{
   +`<text x="288" y="24" text-anchor="end" font-size="13" fill="#1f5c46">Kiblat ➜</text>`}
  function tampil(n){i=(n+L.length)%L.length;t=0;const s=L[i];$('.r').textContent=s.r+' · langkah '+(i+1)+'/'+L.length;$('.n').textContent=s.n;$('.ar').textContent=s.a;$('.l').textContent=s.l}
  const set=v=>{jalan=v;play.textContent=v?'⏸ Jeda':'▶ Putar'};
- function putar(now){const dt=Math.min(.05,(now-lalu)/1000);lalu=now;const s=L[i],k=1-Math.exp(-dt*6);cur=cur.map((v,n)=>v+(P[s.p][n]-v)*k);
-  if(jalan&&(t+=dt)>(s.a.length>40?5:3.5)){if(i<L.length-1)tampil(i+1);else set(false)}
+ function putar(now){const dt=Math.min(.05,(now-lalu)/1000);lalu=now;const s=L[i],k=1-Math.exp(-dt*6);if(s.v)tgn=tgn.map((v,n)=>v+(H[s.v][n]-v)*k);else cur=cur.map((v,n)=>v+(P[s.p][n]-v)*k);
+  if(jalan&&(t+=dt)>(s.d||(s.a.length>40?5:3.5))){if(i<L.length-1)tampil(i+1);else set(false)}
   gambar();raf=requestAnimationFrame(putar)}
  const mulai=f=>{L=f();tampil(0);set(true)};
  const opsi=pilihan(judul);opsi.forEach(([n,f])=>{const b=document.createElement('button');b.className='btn alt sm';b.textContent=n;b.onclick=()=>mulai(f);$('.pl').append(b)});
@@ -354,7 +384,7 @@ const TC=[
 ];
 let tcQ='';
 function tata(){
-  const v=$('#view');  v.innerHTML=`<h2>Tata Cara Sholat</h2><p class="mut">Panduan dari bersuci sampai sholat jenazah. Mengikuti pendapat yang umum di Indonesia (mazhab Syafi’i); untuk perbedaan pendapat, tanyakan ke ustaz.</p><section class="card"><h3>▶ Animasi gerakan sholat</h3><p class="mut">Buka salah satu sholat di bawah, lalu tekan Lihat animasi.</p></section><input id="tcq" type="search" placeholder="Cari: tahajud, jenazah, wudhu…" value="${esc(tcQ)}" aria-label="Cari tata cara"><div id="tcl"></div>`;tcList()}
+  const v=$('#view');  v.innerHTML=`<h2>Tata Cara Sholat</h2><p class="mut">Panduan dari bersuci sampai sholat jenazah. Mengikuti pendapat yang umum di Indonesia (mazhab Syafi’i); untuk perbedaan pendapat, tanyakan ke ustaz.</p><section class="card"><h3>▶ Animasi tata cara & niat</h3><p class="mut">Buka wudhu, tayammum, mandi wajib, atau sholat di bawah, lalu tekan Lihat animasi.</p></section><input id="tcq" type="search" placeholder="Cari: tahajud, jenazah, wudhu…" value="${esc(tcQ)}" aria-label="Cari tata cara"><div id="tcl"></div>`;tcList()}
 function tcList(){let g='';$('#tcl').innerHTML=TC.filter(x=>(x.t+x.g+x.w).toLowerCase().includes(tcQ.toLowerCase())).map(x=>{const h=x.g!==g?`<h3 style="margin-top:18px;color:var(--g1)">${x.g}</h3>`:'';g=x.g;
   return h+`<details class="card" style="padding:12px 16px"><summary>${esc(x.t)}</summary><p class="mut">${esc(x.w)}${x.r?' · <b>'+esc(x.r)+'</b>':''}</p>${adaAnim(x.t)?`<button class="btn" onclick="animSholat(this.closest('details').querySelector('summary').textContent)">▶ Lihat animasi</button>`:''}${(x.n||[]).map(n=>`<div class="tf"><b>Niat ${esc(n[0])}</b><div class="ar" lang="ar">${n[1]}</div><div class="lt">${esc(n[2])}</div></div>`).join('')}<ol class="st">${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`}).join('')||'<p class="mut">Tidak ditemukan.</p>'}
 
