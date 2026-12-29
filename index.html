@@ -699,5 +699,20 @@ setInterval(tick,1000);
 const act=authData.users.find(u=>u.email===authData.activeEmail);
 if(act)activate(act);else renderAuth();
 </script>
+<script>
+/* Pemberitahuan update. Setiap rilis: naikkan VERSI di sini DAN di version.json */
+(()=>{const VERSI='2';
+const bar=document.createElement('div');bar.className='card';bar.hidden=true;bar.setAttribute('role','alert');
+bar.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:80;max-width:480px;margin:0 auto;border:2px solid var(--gold)';
+bar.innerHTML='<b>Update NurKu tersedia</b><p class="mut"></p><div class="row"><button class="btn">Update sekarang</button><button class="btn alt">Nanti</button></div>';
+document.body.append(bar);const [ya,nanti]=bar.querySelectorAll('button');let baru='',ditunda='';
+async function cek(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+ if(String(j.versi)!==VERSI&&j.versi!==ditunda){baru=j.versi;bar.querySelector('p').textContent=j.catatan||'Ada perbaikan terbaru.';bar.hidden=false}}catch(e){}}
+ya.onclick=async()=>{ya.disabled=true;ya.textContent='Memperbarui…';
+ try{await fetch(location.pathname,{cache:'reload'})}catch(e){ya.disabled=false;ya.textContent='Update sekarang';bar.querySelector('p').textContent='Tidak ada internet. Coba lagi.';return}
+ location.replace(location.pathname+'?v='+encodeURIComponent(baru)+location.hash)};
+nanti.onclick=()=>{ditunda=baru;bar.hidden=true};
+cek();setInterval(cek,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cek()})})();
+</script>
 </body>
 </html>
