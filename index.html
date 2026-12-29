@@ -123,6 +123,79 @@ body.auth-view{background:#04251a}
 <div id="toast" hidden></div><canvas id="fx"></canvas>
 
 <script>
+/* Animasi gerakan sholat, digambar sendiri dengan SVG (tanpa video pihak lain) */
+(()=>{
+// titik sendi: kepala, bahu, pinggul, lutut, kaki, siku, tangan
+const P={
+ berdiri:[150,52,148,84,148,146,148,192,148,234,150,116,152,150],
+ takbir:[150,52,148,84,148,146,148,192,148,234,174,108,170,66],
+ sedekap:[150,52,148,84,148,146,148,192,148,234,140,120,168,114],
+ qunut:[150,52,148,84,148,146,148,192,148,234,162,118,188,96],
+ rukuk:[224,142,192,144,128,144,134,190,134,234,166,166,138,188],
+ sujud:[220,219,188,208,130,190,158,229,106,232,190,231,214,234],
+ duduk:[138,118,134,150,130,212,184,228,120,232,146,184,174,218]};
+const T={ak:['Allahu akbar','اللهُ أَكْبَرُ']};
+const S=(p,n,l,a,x)=>({p,n,l,a,x});
+const takbir=n=>S('takbir',n||'Takbir',...T.ak);
+const ruku=()=>S('rukuk','Ruku’ (3×)','Subhaana rabbiyal ‘azhiimi wa bihamdih','سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ');
+const itidal=()=>S('berdiri','I’tidal','Sami’allaahu liman hamidah. Rabbanaa lakal hamd','سَمِعَ اللهُ لِمَنْ حَمِدَهُ، رَبَّنَا لَكَ الْحَمْدُ');
+const sujud=n=>S('sujud',n+' (3×)','Subhaana rabbiyal a’laa wa bihamdih','سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ');
+const tasyahud=n=>S('duduk',n,'Attahiyyaatul mubaarakaatush shalawaatuth thayyibaatu lillaah…','التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلهِ',{tunjuk:1});
+const salam=p=>['kanan','kiri'].map(a=>S(p,'Salam ke '+a,'Assalaamu ‘alaikum wa rahmatullaah','السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ',{toleh:a}));
+function susun(j,o={}){const L=[];
+ for(let r=1;r<=j;r++){const q=[];
+  if(r===1)q.push(S('berdiri','Berdiri & niat','Niat di dalam hati, menghadap kiblat',''),takbir('Takbiratul ihram'),S('sedekap','Doa iftitah','Sunnah, dibaca pelan',''));
+  if(o.id)q.push(takbir('Takbir tambahan '+(r===1?7:5)+'×'));
+  const baca=()=>S('sedekap','Berdiri membaca',r<=2?'Al-Fatihah, lalu surah pendek':'Al-Fatihah','');
+  q.push(baca(),ruku());
+  if(o.gerhana)q.push(itidal(),baca(),ruku());
+  q.push(itidal());
+  if(o.qunut&&r===2)q.push(S('qunut','Qunut','Allaahummahdinii fiiman hadait…','اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ'));
+  q.push(sujud('Sujud pertama'),S('duduk','Duduk di antara dua sujud','Rabbighfirlii warhamnii wajburnii…','رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي'),sujud('Sujud kedua'));
+  if(r===j)q.push(tasyahud('Tasyahud akhir & shalawat'));else if(r===2)q.push(tasyahud('Tasyahud awal'));
+  q.forEach(s=>L.push({...s,r:'Rakaat '+r+' dari '+j}));}
+ return L.concat(salam('duduk').map(s=>({...s,r:'Salam'})))}
+function jenazah(pr){const h=pr?'haa':'hu';return [S('berdiri','Berdiri & niat','Tanpa ruku’ dan sujud',''),takbir('Takbir 1'),S('sedekap','Membaca Al-Fatihah','',''),takbir('Takbir 2'),S('sedekap','Membaca shalawat','Allaahumma shalli ‘alaa Muhammad','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'),takbir('Takbir 3'),S('sedekap','Doa untuk jenazah','Allaahummaghfir la'+h+' warham'+h+'…',pr?'اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا':'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ'),takbir('Takbir 4'),S('sedekap','Doa setelah takbir keempat','Allaahumma laa tahrimnaa ajra'+h+'…',pr?'اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهَا':'اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ'),...salam('sedekap')].map(s=>({...s,r:'Sholat jenazah'}))}
+function pilihan(t){
+ if(/jenazah/i.test(t))return [['Mulai',()=>jenazah(/perempuan/i.test(t))]];
+ if(/fardhu|Urutan/i.test(t))return [['Subuh',2,{qunut:1}],['Dzuhur',4],['Ashar',4],['Maghrib',3],['Isya',4]].map(([n,j,o])=>[n,()=>susun(j,o)]);
+ if(/witir/i.test(t))return [['1 rakaat',()=>susun(1)],['3 rakaat (2 + 1)',()=>susun(2).concat(susun(1))]];
+ if(/Idul/i.test(t))return [['2 rakaat',()=>susun(2,{id:1})]];
+ if(/gerhana/i.test(t))return [['2 rakaat',()=>susun(2,{gerhana:1})]];
+ if(/Jamak/i.test(t))return [['Qashar 2 rakaat',()=>susun(2)]];
+ return [['2 rakaat',()=>susun(2)]]}
+window.adaAnim=t=>/sholat|Istikharah|Jamak/i.test(t);
+
+window.animSholat=judul=>{
+ const d=document.createElement('dialog');d.className='card';d.style.cssText='width:min(94vw,430px);max-height:94vh;overflow:auto;padding:14px;border:0;background:var(--card,Canvas);color:inherit;text-align:center';
+ d.innerHTML=`<b></b><div class="pl" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0"></div><svg viewBox="0 0 300 260" style="width:100%;background:#e8f3ee;border-radius:14px"></svg><div class="mut r"></div><h3 class="n" style="margin:4px"></h3><div class="ar" lang="ar" style="text-align:center"></div><div class="lt l"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn alt">⏮</button><button class="btn">⏸ Jeda</button><button class="btn alt">⏭</button><button class="btn alt">Tutup</button></div>`;
+ d.querySelector('b').textContent=judul;document.body.append(d);d.showModal();
+ const $=s=>d.querySelector(s),svg=$('svg'),[,,,,prev,play,next,tutup]=[...Array(4),...[...d.querySelectorAll('button')]];
+ let L=[],i=0,jalan=true,t=0,cur=[...P.berdiri],raf,lalu=performance.now();
+ const garis=(a,w,c)=>`<polyline points="${a}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ function gambar(){const[hx,hy,sx,sy,px,py,lx,ly,kx,ky,ex,ey,mx,my]=cur,s=L[i]||{},to=s.x?.toleh,depan=cur[0]>190;
+  const muka=to==='kanan'?[-6,6]:to==='kiri'?[]:[9];
+  svg.innerHTML=`<rect y="243" width="300" height="17" fill="#c9a66b"/><rect x="90" y="240" width="150" height="6" rx="3" fill="#8a2f3d"/>`
+  +garis([px,py,lx,ly,kx,ky],24,'#2f4858')+`<circle cx="${kx+4}" cy="${ky+3}" r="7" fill="#d9a06f"/>`
+  +garis([sx,sy,px,py],36,'#f7f7f2')+garis([sx,sy,ex,ey,mx,my],14,'#dfe5dc')+`<circle cx="${mx}" cy="${my}" r="7" fill="#d9a06f"/>`
+  +(s.x?.tunjuk?garis([mx,my,mx+15,my-7],5,'#d9a06f'):'')
+  +`<circle cx="${hx}" cy="${hy}" r="19" fill="#d9a06f"/><path d="M${hx-19} ${hy-4}a19 19 0 0 1 38 0z" fill="#1f7a5c"/>`
+  +muka.map(x=>`<circle cx="${hx+x}" cy="${hy+(depan?6:3)}" r="2.5" fill="#222"/>`).join('')
+  +`<text x="288" y="24" text-anchor="end" font-size="13" fill="#1f5c46">Kiblat ➜</text>`}
+ function tampil(n){i=(n+L.length)%L.length;t=0;const s=L[i];$('.r').textContent=s.r+' · langkah '+(i+1)+'/'+L.length;$('.n').textContent=s.n;$('.ar').textContent=s.a;$('.l').textContent=s.l}
+ const set=v=>{jalan=v;play.textContent=v?'⏸ Jeda':'▶ Putar'};
+ function putar(now){const dt=Math.min(.05,(now-lalu)/1000);lalu=now;const s=L[i],k=1-Math.exp(-dt*6);cur=cur.map((v,n)=>v+(P[s.p][n]-v)*k);
+  if(jalan&&(t+=dt)>(s.a.length>40?5:3.5)){if(i<L.length-1)tampil(i+1);else set(false)}
+  gambar();raf=requestAnimationFrame(putar)}
+ const mulai=f=>{L=f();tampil(0);set(true)};
+ const opsi=pilihan(judul);opsi.forEach(([n,f])=>{const b=document.createElement('button');b.className='btn alt sm';b.textContent=n;b.onclick=()=>mulai(f);$('.pl').append(b)});
+ mulai(opsi[0][1]);raf=requestAnimationFrame(putar);
+ prev.onclick=()=>{set(false);tampil(i-1)};next.onclick=()=>{set(false);tampil(i+1)};
+ play.onclick=()=>{if(!jalan&&i===L.length-1)tampil(0);set(!jalan)};
+ tutup.onclick=()=>d.close();d.onclose=()=>{cancelAnimationFrame(raf);d.remove()}};
+})();
+</script>
+<script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API={quran:'https://equran.id/api/v2',hadith:'https://hadis-api-id.vercel.app',adh:'https://api.aladhan.com/v1',ai:'/api/ai'};
@@ -281,9 +354,9 @@ const TC=[
 ];
 let tcQ='';
 function tata(){
-  const v=$('#view');  v.innerHTML=`<h2>Tata Cara Sholat</h2><p class="mut">Panduan dari bersuci sampai sholat jenazah. Mengikuti pendapat yang umum di Indonesia (mazhab Syafi’i); untuk perbedaan pendapat, tanyakan ke ustaz.</p><section class="card"><h3>Video panduan sholat lengkap</h3><p class="mut">Video dari NU Online; untuk belajar lebih mantap, tetap talaqqi langsung dengan guru atau ustaz.</p><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/My7anREara4?rel=0" title="Tuntunan sholat lengkap dan bacaannya - NU Online" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><a class="btn alt" style="display:inline-block;text-decoration:none;margin-top:10px" href="https://www.youtube.com/watch?v=My7anREara4" target="_blank" rel="noopener noreferrer">▶ Putar video langsung di YouTube</a></section><input id="tcq" type="search" placeholder="Cari: tahajud, jenazah, wudhu…" value="${esc(tcQ)}" aria-label="Cari tata cara"><div id="tcl"></div>`;tcList()}
+  const v=$('#view');  v.innerHTML=`<h2>Tata Cara Sholat</h2><p class="mut">Panduan dari bersuci sampai sholat jenazah. Mengikuti pendapat yang umum di Indonesia (mazhab Syafi’i); untuk perbedaan pendapat, tanyakan ke ustaz.</p><section class="card"><h3>▶ Animasi gerakan sholat</h3><p class="mut">Buka salah satu sholat di bawah, lalu tekan Lihat animasi.</p></section><input id="tcq" type="search" placeholder="Cari: tahajud, jenazah, wudhu…" value="${esc(tcQ)}" aria-label="Cari tata cara"><div id="tcl"></div>`;tcList()}
 function tcList(){let g='';$('#tcl').innerHTML=TC.filter(x=>(x.t+x.g+x.w).toLowerCase().includes(tcQ.toLowerCase())).map(x=>{const h=x.g!==g?`<h3 style="margin-top:18px;color:var(--g1)">${x.g}</h3>`:'';g=x.g;
-  return h+`<details class="card" style="padding:12px 16px"><summary>${esc(x.t)}</summary><p class="mut">${esc(x.w)}${x.r?' · <b>'+esc(x.r)+'</b>':''}</p>${(x.n||[]).map(n=>`<div class="tf"><b>Niat ${esc(n[0])}</b><div class="ar" lang="ar">${n[1]}</div><div class="lt">${esc(n[2])}</div></div>`).join('')}<ol class="st">${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`}).join('')||'<p class="mut">Tidak ditemukan.</p>'}
+  return h+`<details class="card" style="padding:12px 16px"><summary>${esc(x.t)}</summary><p class="mut">${esc(x.w)}${x.r?' · <b>'+esc(x.r)+'</b>':''}</p>${adaAnim(x.t)?`<button class="btn" onclick="animSholat(this.closest('details').querySelector('summary').textContent)">▶ Lihat animasi</button>`:''}${(x.n||[]).map(n=>`<div class="tf"><b>Niat ${esc(n[0])}</b><div class="ar" lang="ar">${n[1]}</div><div class="lt">${esc(n[2])}</div></div>`).join('')}<ol class="st">${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`}).join('')||'<p class="mut">Tidak ditemukan.</p>'}
 
 /* ---------- Al-Qur’an ---------- */
 let qList=null,qN=0,qData={},qTaf={},audio=null;
