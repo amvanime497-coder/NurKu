@@ -230,7 +230,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API={quran:'https://equran.id/api/v2',hadith:'https://hadis-api-id.vercel.app',adh:'https://api.aladhan.com/v1',ai:'/api/ai'};
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const TODAY=iso(new Date());
+let TODAY=iso(new Date());
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 const getJson=async u=>{let r;try{r=await fetch(u,{signal:AbortSignal.timeout(20000)})}catch(e){throw new Error(e.name==='TimeoutError'?'Layanan data terlalu lama merespons. Coba lagi.':'Tidak dapat terhubung ke layanan data.')}if(!r.ok)throw new Error('Gagal memuat data ('+r.status+')');return r.json()};
 async function getHadithJson(url){
@@ -324,11 +324,28 @@ const openMenu=()=>{},closeMenu=()=>{$('#scrim').hidden=true};
 /* ---------- Jadwal sholat & notifikasi ---------- */
 const PN=[['Fajr','Subuh'],['Dhuhr','Dzuhur'],['Asr','Ashar'],['Maghrib','Maghrib'],['Isha','Isya']];
 let times=null,fired={};
+/* Jadwal resmi: data Bimas Islam Kemenag lewat equran.id */
+const EQ='https://equran.id/api/v2/shalat';
+const wilayah=p=>p.lat!=null?null:p.kab?[p.prov,p.kab]:/^(dki )?jakarta$/i.test(p.city)?['DKI Jakarta','Kota Jakarta']:null;
+async function jadwalKemenag([prov,kab]){
+  const [y,m,d]=TODAY.split('-').map(Number);
+  const j=await getJson(`${EQ}?provinsi=${encodeURIComponent(prov)}&kabkota=${encodeURIComponent(kab)}&bulan=${m}&tahun=${y}`);
+  const h=j.data.jadwal.find(x=>x.tanggal===d),t={Imsak:h.imsak,Fajr:h.subuh,Sunrise:h.terbit,Dhuhr:h.dzuhur,Asr:h.ashar,Maghrib:h.maghrib,Isha:h.isya,hijri:'',resmi:1};
+  try{t.hijri=(await getJson(`${API.adh}/gToH/${TODAY.split('-').reverse().join('-')}`)).data.hijri.date}catch(e){}
+  return t}
+async function isiWilayah(prov){
+  const sp=$('#prov'),sk=$('#kab');if(!sp)return;
+  const opsi=(a,v)=>'<option value="">Pilih…</option>'+a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  try{const w=wilayah(S.pray)||[],pr=prov||w[0]||'';
+    if(!prov)sp.innerHTML=opsi((await getJson(EQ+'/provinsi')).data,pr);
+    sk.innerHTML=pr?opsi((await getJson(EQ+'/kabkota?provinsi='+encodeURIComponent(pr))).data,prov?'':w[1]):opsi([])
+  }catch(e){toast('Daftar wilayah gagal dimuat. Periksa internet.')}}
 async function loadTimes(force){
-  const p=S.pray,loc=p.lat!=null?p.lat.toFixed(2)+','+p.lng.toFixed(2):p.city,key='nurku.times.'+TODAY+'.'+loc;
+  const p=S.pray,w=wilayah(p),loc=w?w.join(','):p.lat!=null?p.lat.toFixed(2)+','+p.lng.toFixed(2):p.city,key='nurku.times2.'+TODAY+'.'+loc;
   if(!force){try{const c=JSON.parse(localStorage.getItem(key));if(c){times=c;return c}}catch(e){}}
+  if(w){const r=await jadwalKemenag(w);times=r;try{localStorage.setItem(key,JSON.stringify(r))}catch(e){}return r}
   const dd=TODAY.split('-').reverse().join('-');
-  const u=p.lat!=null?`${API.adh}/timings/${dd}?latitude=${p.lat}&longitude=${p.lng}&method=20`:`${API.adh}/timingsByCity/${dd}?city=${encodeURIComponent(p.city)}&country=Indonesia&method=20`;
+  const u=p.lat!=null?`${API.adh}/timings/${dd}?latitude=${p.lat}&longitude=${p.lng}&method=20&tune=2,2,-2,3,2,2,2,2,0`:`${API.adh}/timingsByCity/${dd}?city=${encodeURIComponent(p.city)}&country=Indonesia&method=20&tune=2,2,-2,3,2,2,2,2,0`;
   const j=await getJson(u),t={};Object.entries(j.data.timings).forEach(([k,v])=>t[k]=String(v).slice(0,5));t.hijri=j.data.date&&j.data.date.hijri?j.data.date.hijri.date:'';
   times=t;try{localStorage.setItem(key,JSON.stringify(t))}catch(e){}return t}
 const secOf=t=>{const [h,m]=t.split(':').map(Number);return h*3600+m*60};
@@ -350,15 +367,16 @@ document.addEventListener('click',()=>{if(azanSiap||!azan.paused)return;azan.mut
 const tutupAzan=document.createElement('button');tutupAzan.className='btn bad';tutupAzan.textContent='✕ Matikan azan';tutupAzan.hidden=true;
 tutupAzan.style.cssText='position:fixed;left:16px;right:16px;bottom:96px;z-index:70;padding:16px;font-size:1.1rem';
 tutupAzan.onclick=()=>stopAzan();document.body.append(tutupAzan);
-azan.onplaying=()=>{if(!azan.muted)tutupAzan.hidden=false};azan.onpause=azan.onended=()=>tutupAzan.hidden=true;
+azan.onplaying=()=>{if(!azan.muted)tutupAzan.hidden=false};azan.onpause=()=>tutupAzan.hidden=true;
+azan.onended=()=>{tutupAzan.hidden=true;alertList=alertList.filter(a=>!a.azan);drawAlerts()};
 function putarAzan(){azan.muted=false;azan.currentTime=0;azan.play().then(()=>azanSiap=true).catch(()=>{beep();toast('Azan belum bisa diputar. Pilih file azan di menu Jadwal, lalu tekan Tes azan.')})}
 function stopAzan(){tutupAzan.hidden=true;azan.pause();azan.currentTime=0}
 function notify(title,text,isAzan){
-  alertList.unshift({id:Date.now(),title,text});alertList=alertList.slice(0,4);drawAlerts();if(S.pray.sound)isAzan?putarAzan():beep();
+  alertList.unshift({id:Date.now(),title,text,azan:isAzan});alertList=alertList.slice(0,4);drawAlerts();if(S.pray.sound)isAzan?putarAzan():beep();
   try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body:text,icon:undefined})}catch(e){}}
 function drawAlerts(){$('#alerts').innerHTML=alertList.map(a=>`<div class="al" role="status"><div class="t"><b>${esc(a.title)}</b><span class="mut">${esc(a.text)}</span></div><button class="btn alt sm" data-a="stopAzan">⏹ Matikan</button><button class="btn alt sm" data-a="closeAl" data-v="${a.id}" aria-label="Tutup notifikasi">✕</button></div>`).join('')}
 function tick(){
-  if(!cur)return;const n=new Date();$('#clock').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  if(!cur)return;const n=new Date();if(iso(n)!==TODAY){TODAY=iso(n);times=null;loadTimes().catch(()=>{})}$('#clock').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
   if(scene==='beranda')updateDailyMotivation(n);
   const np=nextPrayer();
   if(np&&$('#np')){$('#np').textContent=np.l+' '+np.t;$('#npc').textContent=hms(np.left)}
@@ -369,10 +387,11 @@ function tick(){
   if(scene==='hitung')countTick()}
 async function jadwal(){
   const v=$('#view'),p=S.pray;
-  v.innerHTML=`<h2>Jadwal Sholat</h2><div class="card"><div class="row"><label style="flex:1;margin:0">Kota (Indonesia)<input id="city" value="${esc(p.city)}"></label><button class="btn" data-a="setCity">Cari</button><button class="btn alt" data-a="geo">📍 Lokasi saya</button></div><p class="mut">Perhitungan memakai metode Kemenag RI. ${p.lat!=null?'Memakai lokasi GPS.':''}</p></div><div id="tbl"><div class="card mut">Memuat jadwal…</div></div>
+  v.innerHTML=`<h2>Jadwal Sholat</h2><div class="card"><div class="row"><label style="flex:1;margin:0">Provinsi<select id="prov"><option>Memuat…</option></select></label><label style="flex:1;margin:0">Kota / Kabupaten<select id="kab"></select></label><button class="btn alt" data-a="geo">📍 Lokasi saya</button></div><p class="mut">${wilayah(p)?'Jadwal resmi Bimas Islam Kemenag RI (lewat equran.id).':'Perkiraan hasil hitungan, bisa beda beberapa menit. Pilih provinsi dan kota untuk jadwal resmi Kemenag.'}</p></div><div id="tbl"><div class="card mut">Memuat jadwal…</div></div>
   <div class="card"><h3>Notifikasi sholat</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nOn" style="width:auto;margin:0" ${p.notif?'checked':''}> Aktifkan pengingat waktu sholat</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nSnd" style="width:auto;margin:0" ${p.sound?'checked':''}> Bunyi pengingat</label><label>Ingatkan lebih awal<select id="nBef">${[0,5,10,15].map(m=>`<option value="${m}" ${p.before===m?'selected':''}>${m?m+' menit sebelum':'Hanya saat waktunya tiba'}</option>`).join('')}</select></label><p class="mut">Notifikasi berjalan selama NurKu terbuka di browser. Izinkan notifikasi browser agar muncul juga saat tab di latar belakang.</p><label>Suara azan (pilih file MP3 dari HP)<input type="file" id="azanFile" accept="audio/*"></label><div class="row"><button class="btn sm" data-a="testAzan">▶ Tes azan</button><button class="btn alt sm" data-a="stopAzan">⏹ Hentikan azan</button><button class="btn alt sm" data-a="testN">Tes notifikasi</button></div></div>`;
+  isiWilayah();
   try{const t=await loadTimes();if(scene!=='jadwal')return;
-    $('#tbl').innerHTML=`<div class="card"><div class="mut">${esc(p.lat!=null?'Lokasi GPS':p.city)} · ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${t.hijri?' · '+esc(t.hijri):''}</div>${[['Imsak','Imsak'],['Fajr','Subuh'],['Sunrise','Terbit'],['Dhuhr','Dzuhur'],['Asr','Ashar'],['Maghrib','Maghrib'],['Isha','Isya']].map(([k,l])=>`<div class="item"><div class="n"><b>${l}</b></div><b>${t[k]}</b></div>`).join('')}<p class="mut">Selisih 1–2 menit dengan jadwal masjid setempat itu wajar (ihtiyath).</p></div>`}
+    $('#tbl').innerHTML=`<div class="card"><div class="mut">${esc(p.lat!=null?'Lokasi GPS':p.kab||p.city)} · ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${t.hijri?' · '+esc(t.hijri):''}</div>${[['Imsak','Imsak'],['Fajr','Subuh'],['Sunrise','Terbit'],['Dhuhr','Dzuhur'],['Asr','Ashar'],['Maghrib','Maghrib'],['Isha','Isya']].map(([k,l])=>`<div class="item"><div class="n"><b>${l}</b></div><b>${t[k]}</b></div>`).join('')}<p class="mut">Selisih 1–2 menit dengan jadwal masjid setempat itu wajar (ihtiyath).</p></div>`}
   catch(e){$('#tbl').innerHTML=`<div class="card" style="border-color:var(--bad)">${esc(e.message)}. Periksa nama kota atau koneksi internet.</div>`}}
 
 /* ---------- Tata cara sholat ---------- */
@@ -668,6 +687,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='hs'){
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bkFile'&&t.files[0]){try{await importBackup(t.files[0])}catch(x){renderAuth(x.message)}}
   else if(t.id==='azanFile'&&t.files[0]){try{await azanDB('readwrite',st=>st.put(t.files[0],'mp3'));await muatAzan();toast('Suara azan disimpan. Tekan Tes azan.')}catch(x){toast('File azan gagal disimpan.')}}
+  else if(t.id==='prov'){isiWilayah(t.value)}
+  else if(t.id==='kab'&&t.value){Object.assign(S.pray,{prov:$('#prov').value,kab:t.value,city:t.value,lat:null,lng:null});fired={};times=null;save();jadwal()}
   else if(t.id==='nOn'){S.pray.notif=t.checked;if(t.checked&&'Notification' in window&&Notification.permission==='default')try{await Notification.requestPermission()}catch(x){}save();toast(t.checked?'Pengingat sholat aktif.':'Pengingat dimatikan.')}
   else if(t.id==='nSnd'){S.pray.sound=t.checked;if(!t.checked)stopAzan();save()}else if(t.id==='nBef'){S.pray.before=+t.value;save()}
   else if(t.id==='hb'){hBook=t.value;hPage=1;hSearch='';hResults=null;hMode='browse';hadits()}
